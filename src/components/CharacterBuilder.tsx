@@ -9,12 +9,33 @@ import {
   disciplines,
   techniquesForDiscipline,
   legendArc,
+  legendRow,
   ATTRIBUTE_MAX,
   ALIGNMENT_MAX,
   MAX_EQUIPPED_TECHNIQUES,
+  CREATION_TECHNIQUES,
+  HONOR_MAX,
+  HONOR_UI_MIN,
+  LEGEND_MAX,
+  warbandNatures,
 } from "@/lib/data";
 import { ELEMENTS, type Character, type Element } from "@/lib/types";
 import { emptyCharacter, upsertCharacter } from "@/lib/storage";
+import {
+  ALIGNMENT_MIN,
+  BASE_ABILITY,
+  BASE_ABILITY_TOTAL,
+  BASE_ALIGNMENT_TOTAL,
+  canLearn,
+  dependentsOf,
+  earnedEnlightenments,
+  errorsOf,
+  plainTechniques,
+  resolveTechnique,
+  techniqueAllowance,
+  validate,
+} from "@/lib/rules";
+import RulesCheck from "./RulesCheck";
 
 const STEPS = [
   "Identity",
@@ -45,12 +66,16 @@ function Stepper({
   min = 0,
   max = 99,
   label,
+  canInc = true,
+  canDec = true,
 }: {
   value: number;
   onChange: (v: number) => void;
   min?: number;
   max?: number;
   label: string;
+  canInc?: boolean; // false when a point budget is used up
+  canDec?: boolean;
 }) {
   return (
     <div className="flex items-center justify-between gap-2 rounded-md border-2 border-maroon/30 bg-white px-3 py-2">
@@ -58,16 +83,20 @@ function Stepper({
       <div className="flex items-center gap-2">
         <button
           type="button"
+          aria-label={`${label} down`}
+          disabled={!canDec || value <= min}
           onClick={() => onChange(Math.max(min, value - 1))}
-          className="h-6 w-6 rounded bg-maroon/10 text-maroon hover:bg-maroon/20"
+          className="h-6 w-6 rounded bg-maroon/10 text-maroon hover:bg-maroon/20 disabled:opacity-30"
         >
           −
         </button>
         <span className="w-6 text-center font-bold">{value}</span>
         <button
           type="button"
+          aria-label={`${label} up`}
+          disabled={!canInc || value >= max}
           onClick={() => onChange(Math.min(max, value + 1))}
-          className="h-6 w-6 rounded bg-maroon/10 text-maroon hover:bg-maroon/20"
+          className="h-6 w-6 rounded bg-maroon/10 text-maroon hover:bg-maroon/20 disabled:opacity-30"
         >
           +
         </button>
@@ -172,16 +201,34 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
     reader.readAsDataURL(file);
   }
 
+  const house = !!char.houseRules;
+  const issues = validate(char);
+  const errors = errorsOf(issues);
+  const [techNote, setTechNote] = useState("");
+  const [techDisc, setTechDisc] = useState("");
+  const alignAllowed = BASE_ALIGNMENT_TOTAL + char.legend;
+  const abilityAllowed = BASE_ABILITY_TOTAL + legendRow(char.legend).martialAbilityPoints;
+
   function toggleTechnique(name: string) {
-    setChar((c) => {
-      const has = c.techniques.includes(name);
-      return {
-        ...c,
-        techniques: has
-          ? c.techniques.filter((t) => t !== name)
-          : [...c.techniques, name],
-      };
-    });
+    const t = resolveTechnique(name);
+    if (!t) return;
+    setTechNote("");
+    const has = plainTechniques(char).some((x) => x.name === t.name);
+    if (has) {
+      const deps = dependentsOf(char, t);
+      if (deps.length && !house) {
+        setTechNote(`${t.name} is required by ${deps.map((d) => d.name).join(", ")}. Unlearn that first (p.194).`);
+        return;
+      }
+      patch({ techniques: char.techniques.filter((n) => resolveTechnique(n)?.name !== t.name) });
+      return;
+    }
+    const ok = canLearn(char, t);
+    if (!ok.ok && !house) {
+      setTechNote(ok.reason ?? "");
+      return;
+    }
+    patch({ techniques: [...char.techniques, t.name] });
   }
 
   function setAlignmentRole(role: "sword" | "crown" | "mask", el: Element) {
@@ -418,8 +465,9 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
                     disciplines: d ? [d.name] : [],
                     style: d?.style,
                     hp: d ? { current: d.hp, max: d.hp } : char.hp,
-                    // reset techniques when discipline changes
-                    techniques: [],
+                    // At creation, Techniques come from the Discipline, so reset them. Later, Change
+                    // Discipline keeps every Technique you already know (p.50).
+                    techniques: char.legend === 0 ? [] : char.techniques,
                   });
                 }}
               >
@@ -483,30 +531,57 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
             {chosenDiscipline && (
               <>
                 <p className="text-sm text-ink/70">
-                  At creation, choose <strong>2 Techniques</strong> from your
-                  Discipline (respect prerequisites). You may equip up to{" "}
-                  {MAX_EQUIPPED_TECHNIQUES} in Violence.
+                  At creation, choose <strong>2 Techniques</strong> from your Discipline. Each Technique needs its
+                  Prerequisite learned first (p.194). Every time your Legend grows you learn 2 more from{" "}
+                  <strong>any</strong> Discipline. You may equip up to {MAX_EQUIPPED_TECHNIQUES} in Violence. An
+                  Enlightenment is learned for free once you know all 5 Techniques of its Discipline.
                 </p>
-                <p className="text-sm font-semibold text-maroon">
-                  Selected: {char.techniques.length}
+                <p className="text-sm font-semibold text-maroon" data-testid="tech-count">
+                  Techniques: {plainTechniques(char).length} of {techniqueAllowance(char)} at Legend {char.legend}
                 </p>
+                {techNote && (
+                  <p role="alert" className="rounded border border-red-700 bg-red-50 p-2 text-sm text-red-800">
+                    {techNote}
+                  </p>
+                )}
+                {char.legend > 0 && (
+                  <label className="flex items-center gap-2 text-sm">
+                    Show Techniques from
+                    <select
+                      aria-label="Discipline filter"
+                      className="field-input w-auto"
+                      value={techDisc || chosenDiscipline.name}
+                      onChange={(e) => setTechDisc(e.target.value)}
+                    >
+                      {disciplines.map((d) => (
+                        <option key={d.name} value={d.name}>
+                          {d.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 <div className="grid gap-2">
-                  {availableTechniques.map((t) => {
-                    const checked = char.techniques.includes(t.name);
-                    const missingPrereq = t.prereqNames.filter(
-                      (p) => !char.techniques.some((sel) => sel.toLowerCase().includes(p.toLowerCase())),
-                    );
+                  {techniquesForDiscipline(char.legend > 0 ? techDisc || chosenDiscipline.name : chosenDiscipline.name).map((t) => {
+                    const rm = resolveTechnique(t.name);
+                    const learned = t.isEnlightenment
+                      ? earnedEnlightenments(char).some((e) => e.name === t.name)
+                      : plainTechniques(char).some((x) => x.name === t.name);
+                    const can = canLearn(char, t);
+                    const blocked = !learned && !can.ok && !house;
                     return (
                       <label
                         key={t.name}
-                        className={`cursor-pointer rounded-md border-2 p-3 transition ${
-                          checked ? "border-gold bg-gold/10" : "border-maroon/20 hover:border-maroon"
+                        data-testid={`tech-${t.name}`}
+                        className={`rounded-md border-2 p-3 transition ${
+                          learned ? "border-gold bg-gold/10" : blocked ? "border-maroon/10 opacity-60" : "cursor-pointer border-maroon/20 hover:border-maroon"
                         }`}
                       >
                         <div className="flex items-start gap-2">
                           <input
                             type="checkbox"
-                            checked={checked}
+                            checked={learned}
+                            disabled={t.isEnlightenment || blocked}
                             onChange={() => toggleTechnique(t.name)}
                             className="mt-1 h-4 w-4 accent-gold"
                           />
@@ -514,17 +589,17 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
                             <div className="flex flex-wrap items-center gap-2">
                               <span className="font-display font-bold text-maroon">{t.name}</span>
                               {t.isEnlightenment && (
-                                <span className="tag bg-gold text-white">Enlightenment</span>
-                              )}
-                              {t.prereqNames.length > 0 && (
-                                <span className="text-xs text-ink/60">
-                                  Requires: {t.prereqNames.join(", ")}
+                                <span className="tag bg-gold text-white">
+                                  {learned ? "Enlightenment (learned)" : "Enlightenment"}
                                 </span>
                               )}
+                              {t.prereqNames.length > 0 && (
+                                <span className="text-xs text-ink/60">Requires: {t.prereqNames.join(", ")}</span>
+                              )}
                             </div>
-                            {!checked && missingPrereq.length > 0 && (
-                              <p className="mt-0.5 text-xs text-maroon">
-                                ⚠ Missing prerequisite: {missingPrereq.join(", ")}
+                            {blocked && rm && (
+                              <p className="mt-0.5 text-xs text-maroon" data-testid="blocked-reason">
+                                🔒 {can.reason}
                               </p>
                             )}
                             <ul className="mt-1 list-disc pl-5 text-xs text-ink/80">
@@ -551,10 +626,10 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
                 <label className="field-label">Alignments</label>
                 <span
                   className={`text-xs font-semibold ${
-                    alignmentTotal === 14 ? "text-green-700" : "text-maroon"
+                    alignmentTotal === alignAllowed ? "text-green-700" : "text-maroon"
                   }`}
                 >
-                  Total {alignmentTotal} / 14 (spread 4,3,3,2,2)
+                  Total {alignmentTotal} / {alignAllowed} {char.legend === 0 ? "(spread 4,3,3,2,2)" : `(14 + ${char.legend} for Legend)`}
                 </span>
               </div>
               <div className="grid gap-2 sm:grid-cols-5">
@@ -563,8 +638,9 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
                     key={el}
                     label={cap(el)}
                     value={char.alignments[el]}
-                    min={0}
-                    max={ALIGNMENT_MAX}
+                    min={house ? 0 : ALIGNMENT_MIN}
+                    max={house ? 99 : ALIGNMENT_MAX}
+                    canInc={house || alignmentTotal < alignAllowed}
                     onChange={(v) =>
                       patch({ alignments: { ...char.alignments, [el]: v } })
                     }
@@ -602,7 +678,7 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
               <div className="flex items-center justify-between">
                 <label className="field-label">Martial Abilities</label>
                 <span className="text-xs font-semibold text-maroon">
-                  Total {attrTotal} (base 15 + distribute 2)
+                  Total {attrTotal} / {abilityAllowed} (base 15 + {legendRow(char.legend).martialAbilityPoints} points)
                 </span>
               </div>
               <div className="grid gap-2 sm:grid-cols-5">
@@ -611,8 +687,9 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
                     key={a.key}
                     label={a.label}
                     value={char.attributes[a.key]}
-                    min={0}
-                    max={ATTRIBUTE_MAX}
+                    min={house ? 0 : BASE_ABILITY}
+                    max={house ? 99 : ATTRIBUTE_MAX}
+                    canInc={house || attrTotal < abilityAllowed}
                     onChange={(v) =>
                       patch({ attributes: { ...char.attributes, [a.key]: v } })
                     }
@@ -633,20 +710,25 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
                 label="Legend"
                 value={char.legend}
                 min={0}
-                max={12}
+                max={LEGEND_MAX}
                 onChange={(v) => patch({ legend: v })}
               />
               <Stepper
                 label="Honor"
                 value={char.honor}
-                min={0}
-                max={20}
+                min={HONOR_UI_MIN}
+                max={HONOR_MAX}
                 onChange={(v) => patch({ honor: v })}
               />
               <div className="flex flex-col justify-center rounded-md border-2 border-gold/40 bg-gold/5 px-3 py-2 text-sm">
                 <span className="text-xs font-bold uppercase text-gold-dark">Arc {arc.arc} · {arc.name}</span>
                 <span>{arc.antingSlots} Anting-Anting slots</span>
               </div>
+              {char.honor <= -1 && (
+                <p className="col-span-full text-sm font-semibold text-red-700">
+                  Honor −1 or lower: this Kadungganan becomes a true villain and an NPC (rulebook p.45).
+                </p>
+              )}
             </div>
           </div>
         )}
@@ -654,6 +736,11 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
         {/* STEP 7: Warband & Gear */}
         {step === 7 && (
           <div className="space-y-4">
+            <datalist id="warband-natures">
+              {warbandNatures.map((n) => (
+                <option key={n.name} value={n.name}>{`[${n.roll}]`}</option>
+              ))}
+            </datalist>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className="field-label">Warband Name</label>
@@ -664,9 +751,10 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
                 />
               </div>
               <div>
-                <label className="field-label">Warband Nature</label>
+                <label className="field-label">Warband Nature (d10 table, p.187)</label>
                 <input
                   className="field-input"
+                  list="warband-natures"
                   value={char.warband?.nature ?? ""}
                   onChange={(e) => patch({ warband: { ...char.warband, nature: e.target.value } })}
                 />
@@ -719,6 +807,17 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
         )}
       </div>
 
+      <RulesCheck character={char} />
+      <label className="no-print flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          aria-label="House rules"
+          checked={house}
+          onChange={(e) => patch({ houseRules: e.target.checked })}
+        />
+        House rules: don&apos;t enforce the rulebook&apos;s limits (homebrew or mid-edit). Issues stay listed above.
+      </label>
+
       {/* Nav / Save */}
       <div className="no-print sticky bottom-0 flex items-center justify-between gap-3 rounded-lg border-2 border-maroon bg-parchment/95 p-3 shadow-lg backdrop-blur">
         <button
@@ -730,7 +829,13 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
           ← Back
         </button>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={save} className="btn-gold">
+          <button
+            type="button"
+            onClick={save}
+            disabled={errors.length > 0 && !house}
+            title={errors.length > 0 && !house ? "Fix the rule problems listed above, or turn on house rules." : undefined}
+            className="btn-gold disabled:opacity-40"
+          >
             Save Character
           </button>
           {step < STEPS.length - 1 && (

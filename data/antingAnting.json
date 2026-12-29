@@ -1,0 +1,433 @@
+{
+  "antingAnting": [
+    {
+      "name": "Healer’s Diadem",
+      "lore": "A holy diadem made of palm leaf and gold.",
+      "effect": "When you heal an ally, heal them an extra +1.",
+      "set": {
+        "name": "Healer’s Set (1/3)",
+        "effect": "At end of your Fulmination, if you inflicted no Hits, heal 2."
+      }
+    },
+    {
+      "name": "Healer’s Cloak",
+      "lore": "A cloak woven with holy patterns of the sacred spirits.",
+      "effect": "When you move through allies, heal them 1, once per ally per Fulmination.",
+      "set": {
+        "name": "Healer’s Set (1/3)",
+        "effect": "At end of your Fulmination, if you inflicted no Hits, heal 2."
+      }
+    },
+    {
+      "name": "Healer’s Sarong",
+      "lore": "A beautiful multicolor sarong that touches the ground to better channel the healing properties of nature.",
+      "effect": "When you heal an ally, you may Rush 1.",
+      "set": {
+        "name": "Healer’s Set (1/3)",
+        "effect": "At end of your Fulmination, if you inflicted no Hits, heal 2."
+      }
+    },
+    {
+      "name": "Coral Blades",
+      "lore": "Weapons made up of pink-red coral harvested from pristine seas.",
+      "effect": "When you make a melee attack, you can convert any 2 or 3 on the Attack Teeth into Bleed (1) or Water Vulnerability (1) against the target.",
+      "set": {
+        "name": "Coral Knight Set (1/3)",
+        "effect": "You become a Coral Knight. You gain water conditioning, ignore water terrain, and all your water attacks inflict 1 True Hit."
+      }
+    },
+    {
+      "name": "Coral Shield",
+      "lore": "A shield of burning pink-red coral, blossoming like an ocean flower.",
+      "effect": "When you rush, inflict 1 Hit on every enemy you move through during that rush, 1/Fulmination.",
+      "set": {
+        "name": "Coral Knight Set (1/3)",
+        "effect": "You become a Coral Knight. You gain water conditioning, ignore water terrain, and all your water attacks inflict 1 True Hit."
+      }
+    },
+    {
+      "name": "Coral Plate",
+      "lore": "A breastplate of large coral plates stitched together with sea serpent tendons.",
+      "effect": "When you first become Staggered, you gain Block 2.",
+      "set": {
+        "name": "Coral Knight Set (1/3)",
+        "effect": "You become a Coral Knight. You gain water conditioning, ignore water terrain, and all your water attacks inflict 1 True Hit."
+      }
+    },
+    {
+      "name": "Coral Kupya",
+      "lore": "A helmet of coral, letting you protect yourself against dazing effects.",
+      "effect": "You are immune to Daze and Stun.",
+      "set": {
+        "name": "Coral Knight Set (1/3)",
+        "effect": "You become a Coral Knight. You gain water conditioning, ignore water terrain, and all your water attacks inflict 1 True Hit."
+      }
+    },
+    {
+      "name": "Coral Paruka",
+      "lore": "Sandals made up of coral. Ragged and rough, bristling, to keep you awake.",
+      "effect": "Ignore Water and Earth Terrain when you Stride.",
+      "set": {
+        "name": "Coral Knight Set (1/3)",
+        "effect": "You become a Coral Knight. You gain water conditioning, ignore water terrain, and all your water attacks inflict 1 True Hit."
+      }
+    },
+    {
+      "name": "Flower Cape",
+      "lore": "A cape made of beautiful flowers. The flowers are kept in a perpetual state of blossoming.",
+      "effect": "Gain Earth Conditioning, but Fire Vulnerability.",
+      "set": {
+        "name": "Flower Set (1/2)",
+        "effect": "You are immune to difficult and dangerous terrain."
+      }
+    },
+    {
+      "name": "Flower Bracers",
+      "lore": "Bracers twined together with flower petals. The flowers do not die.",
+      "effect": "All your Earth attacks have +1 Attack Tooth, but your Fire Attacks suffer -1 Attack Tooth.",
+      "set": {
+        "name": "Flower Set (1/2)",
+        "effect": "You are immune to difficult and dangerous terrain."
+      }
+    },
+    {
+      "name": "Devil Idol",
+      "lore": "An Idol upon a gold necklace. Represents a malevolent deity.",
+      "effect": "When you are forcibly moved, inflict 1 True Hit on the one forcibly moving you.",
+      "set": null
+    },
+    {
+      "name": "Crimson Pudong",
+      "lore": "A large headwrap bathed in deep crimson blood. Represents burning courage and bravery.",
+      "effect": "When a fighter in the battlefield is Defeated, heal 2.",
+      "set": null
+    },
+    {
+      "name": "Iron Skin Mutya",
+      "lore": "You have ingested a mutya that turned your skin to iron.",
+      "effect": "Start the fight with Protect (2).",
+      "set": null
+    },
+    {
+      "name": "Wicked Sharp Mutya",
+      "lore": "You have ingested a mutya that has sharpened your violent intent into a killing spirit.",
+      "effect": "Your first Hit in a Melee Bravery Attack is a True Hit.",
+      "set": null
+    },
+    {
+      "name": "Gold Eye Necklace",
+      "lore": "A necklace that depicts the gold sun eye, a burning surya.",
+      "effect": "When you inflict a Bane, inflict +1 duration of it.",
+      "set": null
+    },
+    {
+      "name": "Naga Javelin",
+      "lore": "A javelin made of a deep sea dragon tooth, or perhaps the bone is mined from those caves that have titanic skeletons?",
+      "effect": "Your ranged attacks have -2 to their maximum range, but they gain +1 Attack Tooth.",
+      "set": {
+        "name": "Naga Set (1/4):",
+        "effect": "You become a Naga Knight: gain Bravery +2 while you’re Flanked by enemies."
+      }
+    },
+    {
+      "name": "Naga Gauntlets",
+      "lore": "Gauntlets made up of a giant naga’s tooth. It is abrasive to touch, and can be used to cut.",
+      "effect": "When you push an enemy, inflict Eviscerate 1.",
+      "set": {
+        "name": "Naga Set (1/4):",
+        "effect": "You become a Naga Knight: gain Bravery +2 while you’re Flanked by enemies."
+      }
+    },
+    {
+      "name": "Naga Coat",
+      "lore": "A long, short-sleeved coat made up of interlinked naga teeth.",
+      "effect": "Ignore elevation when you Rush.",
+      "set": {
+        "name": "Naga Set (1/4):",
+        "effect": "You become a Naga Knight: gain Bravery +2 while you’re Flanked by enemies."
+      }
+    },
+    {
+      "name": "Naga Helm",
+      "lore": "A helmet made of bone and gold in the shape of a naga’s head.",
+      "effect": "Your melee attacks gain +1 Attack Tooth against all fighters that are Marked, even if it’s not by you.",
+      "set": {
+        "name": "Naga Set (1/4):",
+        "effect": "You become a Naga Knight: gain Bravery +2 while you’re Flanked by enemies."
+      }
+    },
+    {
+      "name": "Crocodile Tooth",
+      "lore": "Your attacks pierce deeper now, like the blessing of the crocodile.",
+      "effect": "You have 1 Crocodile Tooth Charge every Violence. When a fighter that you have inflicted Fray upon rolls their Fray Teeth, you may spend the Charge to make it so that their Fray Teeth scores True Hits on a 5+.",
+      "set": null
+    },
+    {
+      "name": "Spiraling Dagger",
+      "lore": "A dagger that spins around, like a furling wave.",
+      "effect": "All your melee attacks against close targets always deal 1 Hit minimum in a Violence Cast. This does not ignore immunity and conditioning.",
+      "set": null
+    },
+    {
+      "name": "Protective Amulet",
+      "lore": "A stone inscribed with mentala. Protects from bullets and all.",
+      "effect": "Gain metal conditioning but suffer water and air vulnerability.",
+      "set": null
+    },
+    {
+      "name": "Lightning Agimat",
+      "lore": "A piece of wood scorched by lightning, turned into a protective amulet.",
+      "effect": "Gain air conditioning but suffer earth vulnerability.",
+      "set": null
+    },
+    {
+      "name": "Steel Taming",
+      "lore": "A taming shield made for blocking all sorts of attacks.",
+      "effect": "You start every Violence with 2 Steel Charges. When you suffer a Faith Attack, you can consume a Steel Charge to use POS instead of RES against it.",
+      "set": null
+    },
+    {
+      "name": "Hatred Agimat",
+      "lore": "A talisman with the face of a grinning demon. Feared and hated by all.",
+      "effect": "All enemies in burst 1 of you are considered as suffering provoke to you, which cannot be overridden.",
+      "set": null
+    },
+    {
+      "name": "Kawaca",
+      "lore": "A cuirass with the face of a vengeant deity in front. Worn by high- ranking warriors.",
+      "effect": "Begin the fight with Block 2.",
+      "set": null
+    },
+    {
+      "name": "Garoda Winghelm",
+      "lore": "A golden helmet made in the shape of a Garoda, the avian Gods that protect the Jar of Souls in Heaven.",
+      "effect": "You cannot collide with fighters.",
+      "set": {
+        "name": "Garoda Set (1/3):",
+        "effect": "You are considered a Garoda Knight. You have 1 set Garoda Wings, which you can wear for 1 Beat. If you do, gain Garoda Flight x3, wherein you can teleport when you move or are moved."
+      }
+    },
+    {
+      "name": "Garoda Wingspear",
+      "lore": "A golden spear with the wings of the Garoda twining about it. It sings with a heavenly tune, like one sung by kinnara, and is perfectly weighted.",
+      "effect": "Your Combo Breaker Penalty becomes -1 Attack Teeth/-3 Attack Teeth instead of -2/-3.",
+      "set": {
+        "name": "Garoda Set (1/3):",
+        "effect": "You are considered a Garoda Knight. You have 1 set Garoda Wings, which you can wear for 1 Beat. If you do, gain Garoda Flight x3, wherein you can teleport when you move or are moved."
+      }
+    },
+    {
+      "name": "Garoda Wingcoat",
+      "lore": "A golden breastplate and coat that covers almost the entire body, but is surprisingly light. Decorated with intricate gold jewelry patterned into the wings of a garoda.",
+      "effect": "When you suffer a melee or ranged attack, you can rush 1 square after the attack.",
+      "set": {
+        "name": "Garoda Set (1/3):",
+        "effect": "You are considered a Garoda Knight. You have 1 set Garoda Wings, which you can wear for 1 Beat. If you do, gain Garoda Flight x3, wherein you can teleport when you move or are moved."
+      }
+    },
+    {
+      "name": "Godtree Kalasagdako",
+      "lore": "Kalasagdako is “Large Shield”. This is a giant kalasag made of holy strangler fig fibers and wood, strengthened by shaman ritual.",
+      "effect": "From Strike 1 to 3, when you roll POS, you gain Defends on 5+ on your Defense Teeth. Lose this benefit at Strike 4+.",
+      "set": null
+    },
+    {
+      "name": "Wicked Panabas",
+      "lore": "A giant, broad-bladed panabas, once used only for ceremony, now used for inflicting violence. Moonflowers are inscribed upon the base of its blade.",
+      "effect": "When you roll a 10 on Attack Teeth, roll another Attack Tooth.",
+      "set": null
+    },
+    {
+      "name": "Eagle Eye Bracelet",
+      "lore": "You have a bracelet made of gold beads, with the center being an eagle eye. It burns bright when you aim.",
+      "effect": "When you end your Fulmination with unspent Beats, your next ranged attack gains Sharpness and +1 Attack Tooth.",
+      "set": null
+    },
+    {
+      "name": "Sorcerer’s Talisman",
+      "lore": "A talisman with a magical beast’s tooth, nail, eye, or hair lock tied to it.",
+      "effect": "When you put down a Field, increase it’s size by 1 (ie., Burst 1 becomes Burst 2.)",
+      "set": null
+    },
+    {
+      "name": "Witch’s Diadem",
+      "lore": "A bone diadem that stretches down to one’s eyes. Gives one the visage of a wicked sorcerer.",
+      "effect": "All bursts, lines, blasts, and paths on your Area Attacks have +1 to their size.",
+      "set": null
+    },
+    {
+      "name": "Scale Lamellar",
+      "lore": "A lamellar made of square rectangles made of either crocodile scales, naga scales, or iron.",
+      "effect": "When you are pushed, gain Block 1 after the push.",
+      "set": null
+    },
+    {
+      "name": "Razor Bracers",
+      "lore": "You wield bracers that are fitted with razor sharp obsidian blades.",
+      "effect": "Whenever you end your Fulmination adjacent to 2 + enemies, inflict 1 Hit on one of them.",
+      "set": null
+    },
+    {
+      "name": "Stingray Shield",
+      "lore": "Gatusanon would coat their shields with stingray skin, treated to the point that they almost had a pearloid quality. This dulls blades.",
+      "effect": "You gain water conditioning, but gain fire vulnerability.",
+      "set": null
+    },
+    {
+      "name": "Copper Claws",
+      "lore": "Fingernail ornaments that create the visage of musang claws. Can rend entire ships.",
+      "effect": "Inflict Bleed (1) per 9+ on the Attack Teeth.",
+      "set": {
+        "name": "Copper Cat Demon Set (1/3):",
+        "effect": "You ignore elevation when you move on your Fulmination, and you do not suffer fall damage."
+      }
+    },
+    {
+      "name": "Copper Demon Mask",
+      "lore": "A mask depicting a tusked bearcat, grinning indefinitely, in defiance of the sun.",
+      "effect": "When you forcibly move a fighter, inflict 1 True Hit on them, 1/Fulmination.",
+      "set": {
+        "name": "Copper Cat Demon Set (1/3)",
+        "effect": "You ignore elevation when you move on your Fulmination, and you do not suffer fall damage."
+      }
+    },
+    {
+      "name": "Copper Ear Ornaments",
+      "lore": "Copper ear ornaments that, instead of depicting the wings of an eagle, showcase razor sharp feline ears.",
+      "effect": "Whenever you are attacked while you’re flanked, gain SPD Up (1).",
+      "set": {
+        "name": "Copper Cat Demon Set (1/3)",
+        "effect": "You ignore elevation when you move on your Fulmination, and you do not suffer fall damage."
+      }
+    },
+    {
+      "name": "Explosion Inscriptions",
+      "lore": "You have surat inscribed upon your weapons burning red, which burn hotter and hotter and eventually explode as the fight continues.",
+      "effect": "Whenever you make an area or ranged attack, gain 1 Explosion Charge. When you reach 3 Explosion Charges, immediately trigger the following effect. Gatling Fulmination: Deal 1 True Hit to all enemies adjacent to you, then lose all Explosion Charges.",
+      "set": null
+    },
+    {
+      "name": "Fireblood Mutya",
+      "lore": "A burning teardrop of crimson flame. When ingested, fills your body with a warm light, and then rouses you to action. You cannot contain yourself.",
+      "effect": "You gain Fire Conditioning, but suffer Water Vulnerability.",
+      "set": null
+    },
+    {
+      "name": "Gan Idol",
+      "lore": "An idol depicting the elephant-headed god Gan, brought to the isles by Ashinin Missionaries. Gan is the God of Beginnings and Intelligence.",
+      "effect": "Gain earth conditioning but suffer metal vulnerability.",
+      "set": null
+    },
+    {
+      "name": "Alampay Makinaadmanon",
+      "lore": "“Sage’s Robe-Cloak.” Long flowing hooded robes that look similar to a raincoat or a poncho, decorated with textiles depicting dragons and skies and seas and leviathans and devil-apes.",
+      "effect": "You can Surge twice per Violence.",
+      "set": {
+        "name": "Path of Concordance Set (1/3):",
+        "effect": "When you spend 2-3 Beats on a single Technique, gain Overwhelming on your next Attack."
+      }
+    },
+    {
+      "name": "Kerisgala",
+      "lore": "“Wandering Keris.” Other nations might have the pewter staff as a symbol of announcing a sage’s presence, but the grand Concordant Sages of the Sword Isles perform rituals and scare off predatory animals with a galakeris, Wandering Dagger, a usually sheathed keris decorated with bells and tassels.",
+      "effect": "All squares close to you are considered Dangerous Terrain for all enemies.",
+      "set": {
+        "name": "Path of Concordance Set (1/3)",
+        "effect": "When you spend 2-3 Beats on a single Technique, gain Overwhelming on your next Attack."
+      }
+    },
+    {
+      "name": "Dukha Paruka",
+      "lore": "“Beggar’s Sandals.” Wooden sandals with a simple abaca fiber fit over it to keep the foot in place. It is raised on two rectangular platforms. It is not very notable otherwise. Beggar sandals are what Makinaadmanon wear to travel the lands, wandering mendicants, who have nothing to ride on but their feet.",
+      "effect": "You ignore dangerous terrain when you Stride.",
+      "set": {
+        "name": "Path of Concordance Set (1/3)",
+        "effect": "When you spend 2-3 Beats on a single Technique, gain Overwhelming on your next Attack."
+      }
+    },
+    {
+      "name": "Third Eye Gem",
+      "lore": "You have a precious stone embedded upon your brow, and it gleams with a burning fire.",
+      "effect": "At Strike 3+, the First Hit on all your Faith Attacks becomes a True Hit.",
+      "set": null
+    },
+    {
+      "name": "Hawk’s Talon Bangle",
+      "lore": "A bangle made up of gold and talons of hawks. You can aim down it when you aim with your bow.",
+      "effect": "All your ranged attacks with ranges gain +2 range.",
+      "set": null
+    },
+    {
+      "name": "Interlinked Gold Chain",
+      "lore": "A kamagi, interlinked twelve necklaces braided together into a long chain that winds about the entire body. Strengthens your will.",
+      "effect": "You start every Violence with 2 Gold Charges. When you suffer a Bravery Attack, you can consume a Gold Charge to use RES instead of POS against it.",
+      "set": null
+    },
+    {
+      "name": "Raiding Rope",
+      "lore": "A rope made of abaca, with a hook at the end. Used for boats, but equally useful against warriors.",
+      "effect": "When you Rush, you can choose to swing on a Rope instead: choose 1 square in burst 2. Move yourself to any space that is exactly 2 squares away from that square. If there is a fighter on the square you move into, inflict push 1.",
+      "set": null
+    },
+    {
+      "name": "Balyan Vajra-Bell",
+      "lore": "A vajra with a bell on the other end, rang when performing important rituals. Diwata dance nearby, ancestor gods look down at you. Sometimes given by Sri Dewi Wetsuwan in the northern regions of the Footsteps of the Gods, where she makes her ministry as one of the Four Warlords Under Heaven, ruling over the northern quadrant of Gubat Banwa, where she sits wielding her embroidered sarapang Makarishula and consorts of 180 Valkyrie Poet-Warriors, each one married to her.",
+      "effect": "Once on your Fulmination, when you heal a fighter, gain +1 Attack Tooth on your next attack.",
+      "set": null
+    },
+    {
+      "name": "Bulawan Ear Ornaments",
+      "lore": "The reddish gold, known as Bloodgold, is the purest form of gold in the Isles, and is said to represent the God of Crimson War Idda Mangubat, the Greatest Warrior of the Echoing Annals. These ear-wing ornaments attune your soul to the slaughter, and causes you to sink into ultraviolence when you can smell blood. Idda Mangubat now travels the isles as a warrior-for-hire for those datu that he chooses is worthy.",
+      "effect": "Making melee attacks against Staggered fighters inflicts 1 True Hit on them.",
+      "set": null
+    },
+    {
+      "name": "Bulawan Robe",
+      "lore": "Bulawan is that reddish Bloodgold, but it is also a holy color, of scarlet, that has pine-like fibers soaked in the reddest of reds–so red that they are gold. The bulawan color is only saved for the most brave of warriors, and within it is the unyielding spirit of one thousand warriors. Ashr are beings that have six arms and three heads, considered demigods in the sense that they are partly divine, thrown out of heaven for having drunk too much of Divine Shura, the drink of immortality from Heavenly Banana Trees. Ashr wander the world looking for things to do to Be Unifed once again, becoming Hiyang.",
+      "effect": "Begin Violence with Stability (2).",
+      "set": null
+    },
+    {
+      "name": "Butterfly Pewter Staff",
+      "lore": "A pewter staff that wherein cocoons blossom from, wherein scarlet butterflies erupt whenever the bell is rung. The scarlet butterfly is an important symbol of metamorphosis and symbiosis for the First Makinaadmanon, who ascertained that it was nature’s beauty, cyclical nature and inherent unity condensed into a single being. Its fluttering and beauty is brief, but the fact that it ends make it important, and the spores it spreads with its wings ensure that life continues evermore.",
+      "effect": "Whenever you end your Fulmination, heal 1 all adjacent allies.",
+      "set": null
+    },
+    {
+      "name": "Stone Geni Idol",
+      "lore": "Geni is the god of fire found in the isles. This idol is made of stone from the depths of ancient volcanoes across the isles. Confers the ability to become completely immune to fire. The first to find and wield this stone was known as the Magmabreaker Tunggadiraja, who conquered the volcano naga of the isle of Kadaki.",
+      "effect": "Inflict Fray 1 per 10 on the Attack Teeth. Fray inflicted through this Anting-Anting with a single attack is counted as just a single instance of Fray.",
+      "set": null
+    },
+    {
+      "name": "Peakflower Diadem",
+      "lore": "The Peakflower is a colorful blossom with multiple petals, reminiscent of chrysanthemum, that can only grow in the coldest areas at the peak of mountains in the Sword Isles, where the caps are sheathed in frost and snow. This sheathes the wearer in a veil of chill, and causes them to cough out peakflower petals. As this anting- anting is refined, its flower grows, and begins strangling you.",
+      "effect": "You gain Wind Conditioning, but Earth Vulnerability.",
+      "set": null
+    },
+    {
+      "name": "Vairakav War Attire",
+      "lore": "Golden armor with a sun-tiger on the chest plate. This includes a set of armor: a peaked helmet, gold-and-brass lamellar, gilded dragon bracers, a golden dragonfly belt woven with a veil-thin silk as a skirt, and golden tail-eating dragon bangles. Once belonged to the ancient warriors of Put’wan. Vairakav is one of the fierce forms of the great god Rayasaiwa, who destroyed the past world to pave the way for this one.",
+      "effect": "Gain +4 HP to your base HP.",
+      "set": null
+    },
+    {
+      "name": "Naga Maw Periapt",
+      "lore": "This is a maw made of gold that wraps around the lower half of the face and flanges into two wing-shaped peaks that elongate the ears, giving the illusion that the wearer is a naga itself. Worn by gods and kings of The Sword Isles, one can only wear this periapt when allowed by Balyan. If not, both spirits and demons will follow you. Naga are dragons, but commonly are guardians against fire, while serpents are guardians against earth, sickness, and beast, while crocodiles are guardians against water and death.",
+      "effect": "Whenever you make Faith Attacks, you gain a Dragon Token. When you reach 3 Dragon Tokens, you gain a Dragon Install, which you can only have 1 at a time. You can spend the Dragon Install when you make any attack to immediately make one die into a 10.",
+      "set": null
+    },
+    {
+      "name": "Parrying Palisay",
+      "lore": "A palisay is a smaller shield, almost a buckler, as opposed to the full body kalasag. Only the greatest of warriors can afford to wield a palisay–the lightness lets them be quick in their parrying. Sumpoy is the Slaver of Souls and Batara Yamakala is the God of the Underworld, the Keeper of Justice, and of all Death. The God of Life, funnily enough, belongs to Si Dapa, The Kneeling One, whom many–due to the fact that Life is an antecedent of Death–worship wrongfully as the God of Death. By bearing Si Dapa’s face upon the shield, you can enact the retort of the living.",
+      "effect": "When you Deflect, bank 2 Defends instead of 1.",
+      "set": null
+    },
+    {
+      "name": "Pestilent Knife",
+      "lore": "A ritual knife crusted with the blood of divine beings. When used to attack, brings pestilence upon the target of your scorn. Virulences and plagues are said to belong to the old Sky God, who was so distant from mortals that he does not know the threat of plagues upon them.",
+      "effect": "Every 10 on Attack Teeth against fighters inflict a stack of Pestilence. While they have Pestilence, they cannot be healed, cannot gain Boons, and suffer -1d to all Defense Teeth.",
+      "set": null
+    }
+  ]
+}

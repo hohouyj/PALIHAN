@@ -66,7 +66,7 @@
       "isEnlightenment": true,
       "disciplineName": "Beast Hunter",
       "prereqNames": [],
-      "lore": "The great Maharaja Indrajaya, one of the most wellknown ancient datu under the Sultanate, once went on a hunting journey with Jaris Akai himself in Jamiyun Kulisa\u2019s Arrows. There they found large elephants, and decided that these behemoths are the greatest hunting targets. They went and killed many, but were faced with Sri Ganesh, the Elephant God. With the help of Baginda (who gave them a blessed moonsilver needle that destroyed Sri Ganesh\u2019s god nature) they defeated Sri Ganesh, who told them that they could continue hunting elephants, but must only do so as a powerful ritual offering to gods. With this agreement, Jaris Akai introduced elephants to Siga upon great war junks. Maharaja Indrajaya became known as the great Hunter King, and many Akai hunters invoke his soul when going out on hunting expeditions.",
+      "lore": "The great Maharaja Indrajaya, one of the most well-known ancient datu under the Sultanate, once went on a hunting journey with Jaris Akai himself in Jamiyun Kulisa\u2019s Arrows. There they found large elephants, and decided that these behemoths are the greatest hunting targets. They went and killed many, but were faced with Sri Ganesh, the Elephant God. With the help of Baginda (who gave them a blessed moonsilver needle that destroyed Sri Ganesh\u2019s god nature) they defeated Sri Ganesh, who told them that they could continue hunting elephants, but must only do so as a powerful ritual offering to gods. With this agreement, Jaris Akai introduced elephants to Siga upon great war junks. Maharaja Indrajaya became known as the great Hunter King, and many Akai hunters invoke his soul when going out on hunting expeditions.",
       "description": [
         "At the start of your Fulmination, you may give 1 enemy in range 4 that you can see 1 Hunt. Only 1 fighter can have Hunt in the battlefield at any given time--if you give a different fighter the Hunt, transfer all current Hunt to that fighter. A fighter can have up to 5 Hunts. Whenever a fighter with Hunt is the target of an attack, the attacker may spend any number of Hunts to add that many Attack Teeth to the Violence Cast. Spend 2 Beats at Strike 3+ to throw a Moonsilver needle at up to 3 fighters in the battlefield. They have the needle for the rest of Violence. While they have the needle, they suffer 1 true hit every time they leave a square."
       ]
@@ -1028,7 +1028,7 @@
       ]
     },
     {
-      "name": "RollingThunder",
+      "name": "Rolling Thunder",
       "disciplineName": "Starshooter",
       "isEnlightenment": false,
       "lore": "You leap down and strike back an attack, but this ends up with you rolling to the side. \u201cYEAHHHHHHHHHH NEVER GIVE IN! WHEN SOMETHING FAILS, MAKE IT SUCCEED!\u201d - Sipa Master Hanahayan. \u201cWhy do you kick, Karipal?\u201d \u201cFor the same reason as you, Banas. To become the lightning.\u201d \u201cYou will not find it in the arena, you know this.\u201d \u201cNo. But every time I look at you\u2026 I find I am able to seize heaven\u2019s thunderclaps.\u201d",
@@ -1190,7 +1190,7 @@
       "description": [
         "Spend 1 Beat to strike the earth and bring up the waters of the deep: choose a square in range 3 and turn that into water terrain.",
         "Makara Slithering River: +1 Beat to choose a Path 6 from yourself instead, turning that into water terrain and inflicting 1 Hit to every enemy in the line.",
-        "Makara Imposition: +1 Beat to give gvery enemy on every square that turn into water terrain Water Vulnerability (3)."
+        "Makara Imposition: +1 Beat to give every enemy on every square that turn into water terrain Water Vulnerability (3)."
       ]
     },
     {
@@ -1453,7 +1453,7 @@
       "name": "War Dance",
       "disciplineName": "WARRIOR BALYAN",
       "isEnlightenment": false,
-      "lore": "Balyan revel and dance in fits of crazed dancetrances as they are possessed and imbued with strength by the ancestors and the gods. When they dance, the rest of the warriors know that they have the gods on their side.",
+      "lore": "Balyan revel and dance in fits of crazed dance-trances as they are possessed and imbued with strength by the ancestors and the gods. When they dance, the rest of the warriors know that they have the gods on their side.",
       "description": [
         "Spend 1 Beat to dance the Trance Dance. You are dancing until you fall to 0 HP or suffer Stun, Daze, Unbalance, or Juggle. While dancing, you are channeling the ancestors: all allies in burst 1 of you have +2 to their BRV and FTH.",
         "Diwata Sayaw: +1 Beat to increase the range to Burst 2.",
@@ -1619,9 +1619,10 @@
       "isEnlightenment": false,
       "lore": "This technique was taught to Bladeweaver Master Sakamada, who earned it after beating a firebreathing naga that lived in the heart of a volcano to submission, and gained its respect. Of course, he was only able to do this after he gained the blessing of an ancient catfish master in the rivers of his hometown, who taught ancient techniques of the Bladeweaver.",
       "prereqNames": [
-        "Firebird Mentala Spend 1 Beat to grant self or a fighter in range 3 RES Up (2) and immunity to Fray (1)."
+        "Firebird Mentala"
       ],
       "description": [
+        "Spend 1 Beat to grant self or a fighter in range 3 RES Up (2) and immunity to Fray (1).",
         "Spend 2 Beats to grant yourself and every fighter in burst 3 POS Up (2) and RES Up (2), and immunity to Fray (1).",
         "Spend 3 Beats to grant every ally in the battlefield, including yourself, immunity to Fray (1), POS Up (2) and RES Up (2)."
       ]
@@ -1825,7 +1826,7 @@
       "isEnlightenment": true,
       "disciplineName": "Senapati",
       "prereqNames": [],
-      "lore": "\u201cFor many datu in the isles, some sort of divinity is a useful claim to royalty. This is because a ruler\u2019s powerbase in the isles depend on how much virtue or merit the commonfolk see that you have. If they realize that another, different warrior-brave or king has a more powerful claim to royalty, whether it be divine heritage, bloodline, or superior ultraviolence, then they will switch allegiance on a dime, following the more powerful one. Why would you follow a nonvirtuous person? If you followed a virtuous leader, then you will cultivate virtue yourself.\u201d - Sermons on Virtue and Rulership by Sri Kadasiga Mahawagas"
+      "lore": "\u201cFor many datu in the isles, some sort of divinity is a useful claim to royalty. This is because a ruler\u2019s powerbase in the isles depend on how much virtue or merit the commonfolk see that you have. If they realize that another, different warrior-brave or king has a more powerful claim to royalty, whether it be divine heritage, bloodline, or superior ultraviolence, then they will switch allegiance on a dime, following the more powerful one. Why would you follow a non-virtuous person? If you followed a virtuous leader, then you will cultivate virtue yourself.\u201d - Sermons on Virtue and Rulership by Sri Kadasiga Mahawagas"
     },
     {
       "name": "Blade of Makaubos | Lawana Shrikes",

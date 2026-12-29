@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCharacters, deleteCharacter } from "@/lib/storage";
 import { legendArc } from "@/lib/data";
+import BackupPanel from "@/components/BackupPanel";
 
 export default function CharactersPage() {
   const { characters, ready } = useCharacters();
@@ -89,6 +90,7 @@ export default function CharactersPage() {
             })}
         </div>
       )}
+      <BackupPanel />
     </div>
   );
 }

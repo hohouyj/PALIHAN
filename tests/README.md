@@ -1,0 +1,21 @@
+# PALIHAN tests
+
+Run from the `PALIHAN/` folder.
+
+| Command | What it does |
+|---|---|
+| `npm run test:unit` | `rules.test.ts`: the rules engine (`src/lib/rules.ts`) against the real rulebook data, plus randomized legal playthroughs. No browser needed. |
+| `npm run build && npm run test:ui` | Starts `next start` on :3111 and runs every browser test below, then stops the server. |
+| `npm test` | Unit tests, then build, then the browser tests. |
+
+Browser tests (Playwright, driving the installed Google Chrome):
+
+- `tabs.mjs`: Narrative / Combat tab split and print.
+- `combat.mjs`: Combat view (Beats, Violence Cast, vitals, innate elements, phone viewport).
+- `narrative.mjs`: Narrative view (Honor, Debts, Downtime rolls, Inventory, Anting-Anting).
+- `legend.mjs`: plays a character from Legend 0 to 8 and past 8 against the Advancement Table (p.193).
+- `builder.mjs`: the builder enforces prerequisites, point budgets, house rules.
+- `e2e.mjs`: the trackers end to end, backup export/import, compendium pages.
+- `shot_narrative.mjs`: screenshot helper (not a test).
+
+Screenshots and the server log go to `tests/out/` (git-ignored). Add or update a test with every feature.

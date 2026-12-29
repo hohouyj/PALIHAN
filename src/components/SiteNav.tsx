@@ -10,6 +10,8 @@ const LINKS = [
   { href: "/folk", label: "Folk" },
   { href: "/backgrounds", label: "Backgrounds" },
   { href: "/advancement", label: "Advancement" },
+  { href: "/statuses", label: "Statuses" },
+  { href: "/anting-anting", label: "Anting-Anting" },
   { href: "/characters", label: "My Characters" },
 ];
 
@@ -17,7 +19,7 @@ export default function SiteNav() {
   const pathname = usePathname();
 
   return (
-    <header className="no-print sticky top-0 z-30 border-b-2 border-maroon bg-maroon text-parchment shadow-md">
+    <header className="no-print relative z-30 border-b-2 border-maroon bg-maroon text-parchment shadow-md">
       <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
         <Link href="/" className="mr-2 font-display text-xl font-bold tracking-wide">
           Gubat Banwa
