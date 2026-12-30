@@ -16,6 +16,7 @@ Browser tests (Playwright, driving the installed Google Chrome):
 - `legend.mjs`: plays a character from Legend 0 to 8 and past 8 against the Advancement Table (p.193).
 - `builder.mjs`: the builder enforces prerequisites, point budgets, house rules.
 - `pwa.mjs`: manifest, icons, service worker caching, and the whole app working **offline** (including creating a character offline).
+- `smoke.mjs [base]`: every route loads, is hydrated and has no console errors / failed or blocked requests; also a real mouse click on the nav.
 - `dev-host.mjs` (standalone, copies the project and runs its own `next dev` on :3200): clicks through with the real mouse/keyboard from localhost, 127.0.0.1 and 127.0.2.2. Guards the `allowedDevOrigins` setting.
 - `stale-worker.mjs` (standalone, own ports 3113/3114, run after a build): an older service worker left on an address that now serves a dev server removes itself instead of pinning a stale app.
 - `create.mjs`: creating a character like a real user: all 25 Disciplines end to end, why Save is blocked, storage-full and corrupt-data handling, big portraits, phone viewport.
@@ -26,3 +27,19 @@ Browser tests (Playwright, driving the installed Google Chrome):
 - `shot_narrative.mjs`: screenshot helper (not a test).
 
 Screenshots and the server log go to `tests/out/` (git-ignored). Add or update a test with every feature.
+
+## Test policy (water tight)
+
+A feature or bug fix is not done until it is tested the way the app is really used:
+
+1. **Real setup.** Run against the user's actual setup, not just `localhost` on a production build: dev server AND production,
+   on `localhost`, `127.0.0.1` and `127.0.2.2` (`dev-host.mjs`, `smoke.mjs <base>`). The 127.0.2.2 dev server once left every page
+   visible but dead, and only a test on that address could see it.
+2. **Real input.** Key flows use the physical mouse (`page.mouse.click`) and keyboard (`page.keyboard.type`), not only
+   `selectOption`, `fill` or force-clicks, which skip hit-testing and can hide an unclickable control.
+3. **Hydration + noise, not only exceptions.** Use `lib.mjs`: `hydrated(page)` proves React attached, and `watch(page)` fails on
+   console errors, hydration warnings, blocked or failed requests and HTTP 4xx/5xx (not just `pageerror`).
+4. **Leftover state.** Test with an older service worker, corrupt or legacy localStorage, full storage, big uploads.
+5. **Canaries.** For every class of environment bug, keep a test that deliberately re-creates it and asserts the detector
+   fails (see the canary in `dev-host.mjs`), so a blind detector cannot pass unnoticed.
+6. **Never touch** `.next/dev` or a dev server you did not start; tests that need a dev server copy the project to a temp dir.
