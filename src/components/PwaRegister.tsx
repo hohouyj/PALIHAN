@@ -16,7 +16,18 @@ export default function PwaRegister() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
+    if (!("serviceWorker" in navigator)) return;
+    if (process.env.NODE_ENV !== "production") {
+      // Dev server on an address that once ran a production build: a leftover worker would keep serving the old
+      // cached pages and scripts. Remove it and its caches, then reload once to load the live app.
+      const wasControlled = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.getRegistrations().then(async (regs) => {
+        await Promise.all(regs.map((r) => r.unregister()));
+        for (const k of await caches.keys()) if (k.startsWith("palihan-")) await caches.delete(k);
+        if (wasControlled) location.reload();
+      });
+      return;
+    }
     let timer: ReturnType<typeof setTimeout> | undefined;
     let registration: ServiceWorkerRegistration | undefined;
     const send = () => registration?.active?.postMessage({ type: "cache", urls: urlsToCache() });

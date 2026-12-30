@@ -47,7 +47,16 @@ check("no page errors during 25 creations", page.errs.length === 0, page.errs.jo
 page = await newPage();
 await page.goto(`${base}/characters/new`);
 await step(page, 8);
-check("Save is disabled with no Discipline, and the reason sits beside the button", (await page.getByRole("button", { name: "Save Character" }).isDisabled()) && /Choose a Discipline/.test(await page.getByTestId("save-blocked").innerText()));
+check("Save is flagged blocked with no Discipline, and the reason sits beside the button", (await page.getByRole("button", { name: "Save Character" }).isDisabled()) && /Choose a Discipline/.test(await page.getByTestId("save-blocked").innerText()));
+await page.getByRole("button", { name: "Save Character" }).click({ force: true }); // aria-disabled, but really clickable
+check("clicking a blocked Save jumps to the step that fixes it (5. Discipline) and saves nothing", (await page.locator("h2").first().innerText()).startsWith("5.") && (await stored(page)).length === 0 && /\/characters\/new/.test(page.url()));
+await discSelect(page).selectOption(opts[0][0]);
+await step(page, 6);
+const bk = page.locator('label[data-testid^="tech-"] input[type=checkbox]:enabled:not(:checked)');
+for (let k = 0; k < 2; k++) await bk.first().check();
+await page.getByRole("button", { name: "Save Character" }).click();
+await page.waitForURL(/\/characters\/(?!new)[^/]+$/, { timeout: 8000 }).catch(() => {});
+check("after fixing it, the same Save button works", /\/characters\/(?!new)/.test(page.url()) && (await stored(page)).length === 1);
 
 // ===== 3. phone viewport =====
 page = await newPage({ ...devices["iPhone 13"] });

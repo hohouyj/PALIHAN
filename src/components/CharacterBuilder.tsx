@@ -195,8 +195,16 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
     char.attributes.spd;
   const arc = legendArc(char.legend);
 
+  // Which builder step fixes a rule problem (step numbers are 0-based).
+  const stepFor = (m: string) =>
+    /Discipline/.test(m) && !/Technique/.test(m) ? 4 : /Technique|requires|Enlightenment/.test(m) ? 5 : /Alignment|Martial Abilit|spread/.test(m) ? 6 : /Anting/.test(m) ? 7 : 4;
+
   function save() {
     setSaveError("");
+    if (errors.length > 0 && !house) {
+      setStep(stepFor(errors[0].message)); // take the player to the first problem instead of a dead button
+      return;
+    }
     try {
       const saved = upsertCharacter({ ...char, name: char.name.trim() || "Unnamed Kadungganan" });
       router.push(`/characters/${saved.id}`);
@@ -933,9 +941,8 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
           <button
             type="button"
             onClick={save}
-            disabled={errors.length > 0 && !house}
-            title={errors.length > 0 && !house ? "Fix the rule problems listed above, or turn on house rules." : undefined}
-            className="btn-gold disabled:opacity-40"
+            aria-disabled={errors.length > 0 && !house}
+            className={`btn-gold ${errors.length > 0 && !house ? "opacity-60" : ""}`}
           >
             Save Character
           </button>

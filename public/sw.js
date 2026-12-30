@@ -7,7 +7,7 @@
  * - Hashed /_next/static files are cache-first. Other same-origin GETs are stale-while-revalidate.
  * Bump VERSION to force clients to drop old caches.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const PAGES = `palihan-pages-${VERSION}`;
 const ASSETS = `palihan-assets-${VERSION}`;
 const CORE = [
@@ -21,6 +21,7 @@ const CHARACTER_PAGE = /^\/characters\/(?!new$)[^/]+(\/edit)?$/;
 // Files a page needs show up in its HTML (script tags and the inline Next payload).
 const ASSET_RE = /static\/(?:chunks|css|media)\/[A-Za-z0-9_\-./%~]+\.(?:js|css|woff2?)/g;
 const SLOW_MS = 4000;
+const DEV_PAGE = /_browser_dev_hmr-client|react-refresh/;
 
 const key = (url) => new URL(url, self.location.origin).pathname;
 
@@ -46,9 +47,10 @@ async function cachePage(url, onlyIfMissing = false) {
     if (onlyIfMissing && (await (await caches.open(PAGES)).match(key(url)))) return true;
     const res = await fetch(key(url), { credentials: "same-origin" });
     if (!res.ok || !(res.headers.get("content-type") || "").includes("text/html")) return false;
-    const copy = res.clone();
-    await (await caches.open(PAGES)).put(key(url), res);
-    await cacheAssetsFromHtml(await copy.text());
+    const html = await res.text();
+    if (DEV_PAGE.test(html)) return false; // never keep dev-server pages; navigate() removes the worker
+    await (await caches.open(PAGES)).put(key(url), new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } }));
+    await cacheAssetsFromHtml(html);
     return true;
   } catch {
     return false;
@@ -57,7 +59,8 @@ async function cachePage(url, onlyIfMissing = false) {
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
-  event.waitUntil(Promise.all(CORE.map((u) => cachePage(u))));
+  // Never let a slow or hanging page keep a new worker from activating (it would leave an old one in charge).
+  event.waitUntil(Promise.race([Promise.all(CORE.map((u) => cachePage(u))), new Promise((r) => setTimeout(r, 10000))]));
 });
 
 self.addEventListener("activate", (event) => {
@@ -102,14 +105,28 @@ async function characterShell(pathname) {
   return undefined;
 }
 
+async function selfDestruct() {
+  for (const name of await caches.keys()) await caches.delete(name);
+  await self.registration.unregister();
+  for (const c of await self.clients.matchAll()) c.navigate(c.url).catch(() => {});
+}
+
 async function navigate(request) {
   const cache = await caches.open(PAGES);
   const cached = (await cache.match(key(request.url))) || (await characterShell(key(request.url)));
   const network = fetch(request).then((res) => {
     if (res.ok && (res.headers.get("content-type") || "").includes("text/html")) {
       const copy = res.clone();
-      cache.put(key(request.url), res.clone());
-      copy.text().then(cacheAssetsFromHtml).catch(() => {});
+      copy
+        .text()
+        .then((html) => {
+          // A dev server's pages load its hot-reload client. If this origin runs one now, this worker (left over from an
+          // earlier production run) would pin stale pages and scripts, so remove it and its caches instead.
+          if (DEV_PAGE.test(html)) return selfDestruct();
+          cache.put(key(request.url), new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } }));
+          return cacheAssetsFromHtml(html);
+        })
+        .catch(() => {});
     }
     return res;
   });
@@ -123,7 +140,8 @@ async function cacheFirst(request) {
   const hit = await cache.match(request);
   if (hit) return hit;
   const res = await fetch(request);
-  if (res.ok) cache.put(request, res.clone());
+  // Only fingerprinted production files are immutable; anything else (dev server chunks) must not be pinned.
+  if (res.ok && /immutable/i.test(res.headers.get("cache-control") || "")) cache.put(request, res.clone());
   return res;
 }
 
