@@ -1,13 +1,17 @@
 "use client";
 
-import { use } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useCharacter } from "@/lib/storage";
+import { useCharacterId } from "@/lib/useCharacterId";
 import {
   disciplines,
-  techniques as allTechniques,
   legendArc,
 } from "@/lib/data";
+import PlayTracker from "@/components/PlayTracker";
+import CombatView from "@/components/CombatView";
+import { knownTechniques } from "@/lib/rules";
+import NarrativeView from "@/components/NarrativeView";
 import type { Character } from "@/lib/types";
 
 function cap(s: string) {
@@ -50,13 +54,10 @@ function Field({ label, value }: { label: string; value?: string }) {
   );
 }
 
-export default function CharacterSheetPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = use(params);
+export default function CharacterSheetPage() {
+  const id = useCharacterId();
   const { character, ready } = useCharacter(id);
+  const [tab, setTab] = useState<"narrative" | "combat">("narrative");
 
   if (!ready) return <p className="text-ink/60">Loading…</p>;
   if (!character)
@@ -72,7 +73,7 @@ export default function CharacterSheetPage({
   const c = character;
   const arc = legendArc(c.legend);
   const disc = disciplines.find((d) => d.name === c.disciplines[0]);
-  const chosenTechs = allTechniques.filter((t) => c.techniques.includes(t.name));
+  const chosenTechs = knownTechniques(c);
 
   return (
     <div className="space-y-6">
@@ -91,8 +92,27 @@ export default function CharacterSheetPage({
         </div>
       </div>
 
-      {/* PAGE 1 — Identity */}
-      <div className="print-page grid gap-4 lg:grid-cols-3">
+      {/* Narrative / Combat switch (print shows both pages) */}
+      <div role="tablist" aria-label="Sheet view" className="no-print flex gap-2">
+        {(["narrative", "combat"] as const).map((t) => (
+          <button
+            key={t}
+            type="button"
+            role="tab"
+            aria-selected={tab === t}
+            onClick={() => setTab(t)}
+            className={tab === t ? "btn-primary" : "btn-outline"}
+          >
+            {t === "narrative" ? "Narrative" : "Combat"}
+          </button>
+        ))}
+      </div>
+
+      {tab === "combat" ? <CombatView character={c} /> : <NarrativeView character={c} />}
+      <PlayTracker key={tab} character={c} view={tab} />
+
+      {/* NARRATIVE PAGE — Identity & background */}
+      <div className={"print-page gap-4 print:grid-cols-3 hidden print:grid"}>
         {/* left column */}
         <div className="space-y-4">
           <Panel title="Portrait">
@@ -105,23 +125,30 @@ export default function CharacterSheetPage({
               </div>
             )}
           </Panel>
-          <Panel title="Alignments">
-            <p className="mb-2 text-xs text-ink/60">
-              Sword: {c.alignmentRoles?.sword ? cap(c.alignmentRoles.sword) : "—"} ·
-              Crown: {c.alignmentRoles?.crown ? cap(c.alignmentRoles.crown) : "—"} ·
-              Mask: {c.alignmentRoles?.mask ? cap(c.alignmentRoles.mask) : "—"}
-            </p>
-            <div className="space-y-1">
-              {(["fire", "water", "metal", "air", "earth"] as const).map((el) => (
-                <div key={el} className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase text-maroon">{el}</span>
-                  <span className="font-display text-lg font-bold">{c.alignments[el]}</span>
-                </div>
-              ))}
-            </div>
-          </Panel>
           <Panel title="Items">
             <p className="whitespace-pre-line">{c.items || "—"}</p>
+          </Panel>
+          <Panel title="Inventory">
+            {(c.inventory ?? []).length === 0 ? (
+              <p>—</p>
+            ) : (
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="font-bold uppercase text-maroon">
+                    <th className="w-1/2">Item</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(c.inventory ?? []).map((r) => (
+                    <tr key={r.id} className="border-t border-maroon/10">
+                      <td className="py-0.5 pr-1 align-top">{r.item}</td>
+                      <td className="py-0.5 align-top">{r.notes}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </Panel>
         </div>
 
@@ -175,12 +202,25 @@ export default function CharacterSheetPage({
           <Panel title="Complications">
             <p className="whitespace-pre-line">{c.background?.complications || "—"}</p>
           </Panel>
+          {c.warband && (c.warband.name || c.warband.nature || c.warband.conviction || c.warband.howMet) && (
+            <Panel title="Warband">
+              <Field label="Name" value={c.warband.name} />
+              <Field label="Nature" value={c.warband.nature} />
+              <Field label="Conviction" value={c.warband.conviction} />
+              <Field label="How you met" value={c.warband.howMet} />
+            </Panel>
+          )}
+          {c.notes && (
+            <Panel title="Notes">
+              <p className="whitespace-pre-line">{c.notes}</p>
+            </Panel>
+          )}
         </div>
       </div>
 
-      {/* PAGE 2 — Violence */}
-      <div className="print-page grid gap-4 lg:grid-cols-3">
-        <div className="space-y-4 lg:col-span-1">
+      {/* COMBAT PAGE — Violence */}
+      <div className={"print-page gap-4 print:grid-cols-3 hidden print:grid"}>
+        <div className="space-y-4 print:col-span-1">
           <Panel title="Violence">
             <Field label="Discipline" value={c.disciplines[0]} />
             <Field label="Style" value={c.style} />
@@ -219,6 +259,22 @@ export default function CharacterSheetPage({
             </div>
           </Panel>
 
+          <Panel title="Alignments">
+            <p className="mb-2 text-xs text-ink/60">
+              Sword: {c.alignmentRoles?.sword ? cap(c.alignmentRoles.sword) : "—"} ·
+              Crown: {c.alignmentRoles?.crown ? cap(c.alignmentRoles.crown) : "—"} ·
+              Mask: {c.alignmentRoles?.mask ? cap(c.alignmentRoles.mask) : "—"}
+            </p>
+            <div className="space-y-1">
+              {(["fire", "water", "metal", "air", "earth"] as const).map((el) => (
+                <div key={el} className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase text-maroon">{el}</span>
+                  <span className="font-display text-lg font-bold">{c.alignments[el]}</span>
+                </div>
+              ))}
+            </div>
+          </Panel>
+
           {disc && (
             <Panel title="Discipline Traits">
               <div className="space-y-2">
@@ -251,7 +307,7 @@ export default function CharacterSheetPage({
           )}
         </div>
 
-        <div className="space-y-4 lg:col-span-2">
+        <div className="space-y-4 print:col-span-2">
           <Panel title="Techniques & Enlightenment" gold>
             {chosenTechs.length === 0 ? (
               <p className="text-ink/60">No techniques selected.</p>
@@ -277,23 +333,21 @@ export default function CharacterSheetPage({
           </Panel>
 
           <Panel title="Anting-Anting" gold>
-            <p className="whitespace-pre-line">{c.antingAnting || "—"}</p>
+            {(c.ownedAnting ?? []).length === 0 ? (
+              <p className="whitespace-pre-line">{c.antingAnting || "—"}</p>
+            ) : (
+              <ul className="space-y-1 text-xs">
+                {(c.ownedAnting ?? []).map((n) => (
+                  <li key={n}>
+                    <strong>{n}</strong>
+                    {(c.equippedAnting ?? []).includes(n) ? " (equipped)" : ""}
+                  </li>
+                ))}
+              </ul>
+            )}
           </Panel>
 
-          {c.warband && (c.warband.name || c.warband.nature || c.warband.conviction || c.warband.howMet) && (
-            <Panel title="Warband">
-              <Field label="Name" value={c.warband.name} />
-              <Field label="Nature" value={c.warband.nature} />
-              <Field label="Conviction" value={c.warband.conviction} />
-              <Field label="How you met" value={c.warband.howMet} />
-            </Panel>
-          )}
 
-          {c.notes && (
-            <Panel title="Notes">
-              <p className="whitespace-pre-line">{c.notes}</p>
-            </Panel>
-          )}
         </div>
       </div>
     </div>

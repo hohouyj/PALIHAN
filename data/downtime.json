@@ -1,0 +1,71 @@
+{
+  "source": "Gubat Banwa Online rulebook v1.3, Play chapter, p.48 and pp.50-52",
+  "intro": "In Downtime, you can do up to 2 Downtime Actions.",
+  "maxActions": 2,
+  "actions": [
+    {
+      "name": "Mingle", "page": 50,
+      "text": ["You go out and meet someone you want to meet. This can either be someone you already know or someone you haven’t met before. When meeting with someone in this way, make sure it makes sense for them to be there in your area.", "If it’s someone you haven’t met before, roll a d6."],
+      "roll": { "die": 6, "rows": [
+        { "from": 1, "to": 1, "text": "They are fiercely hostile to you." },
+        { "from": 2, "to": 2, "text": "They are wary of you." },
+        { "from": 3, "to": 4, "text": "They are neutral: they don’t know you yet." },
+        { "from": 5, "to": 5, "text": "They are receptive to you." },
+        { "from": 6, "to": 6, "text": "They are enthusiastic in meeting you." }
+      ] }
+    },
+    {
+      "name": "Town Talk", "page": 50,
+      "text": ["Go around and listen to the town talk. This can also be used to poke your nose somewhere where it doesn’t belong, or somehow be a fly on a wall for some important information. Use this to find information, but spiritual knowledge can only be found through meditation or if there are spiritual leaders in the area (balyan, sages, guro, panditas, saints, priests, and the like.)", "State your method and what information you’re looking for and then cast the Crocodile’s Teeth.", "Full Success: You get info.", "Partial Success: You get info but attract unwanted attention.", "Failure: You do not find what you were looking for, but perhaps you find some other information."]
+    },
+    {
+      "name": "Change Discipline", "page": 50,
+      "text": ["Other than a specific story beat, you can also willingly change your Discipline by using this Downtime Event. As always, keep in mind that switching a style also means having to recalibrate muscle memories, as well as having to deal with any fallouts from your previous master. All Disciplines require a Master (Guro) to learn, which sometimes only come when you have enough Honor for the Guro to find you worth it to teach.", "When you Change Disciplines, choose a new Discipline and take that Discipline’s Traits and Inflict Violences. You keep any Technique that you already know. However, you must already have a Technique from that Discipline to change into it."]
+    },
+    {
+      "name": "Market", "page": 50,
+      "text": ["You travel to the settlement’s marketplace, looking for something specifically. State what you’re looking for, but you must roll an Alignment then look below:", "On 1-2 Hits, choose 1 below, On 3+ Hits, you get the item no strings attached. On no Hits, choose 2 below.", "The Item is not exactly what you thought it would be.", "The Item took a bit more haggling to get. You owe someone powerful: give them your Debt, meaning you owe them something. The Umalagad can choose to hide who this is.", "Getting the Item took a lot of time. You can only gain the Item when you next return to Downtime.", "The Item is dangerous somehow, physically: it might blow up, or corrupt you.", "The Item is dangerous societally: you have attracted dangerous attention."]
+    },
+    {
+      "name": "Hunt", "page": 50,
+      "text": ["Whether with the datu or not, you can go hunting for food and game. This is usually for ritual sacrifices and items for a Feast. Make an appropriate Cast as to where you’re hunting (or fishing). With an appropriate difficulty depending on what you’re trying to hunt. Each Kadungganan on the hunt makes a Cast.", "Full Success: Gain 2 hunting loot.", "Partial Success: You find 1 hunting loot but you lose something: an item, your Conviction (change it), someone’s Debt to you, something important to you.", "Failure: You attract unwanted attention, either the spirits of the forest or the wrath of the gods.", "If you choose not to give any of your hunting spoil to the gods of the forest that you hunted in, you incur the wrath of the gods, which will befall you at the worst possible time."]
+    },
+    {
+      "name": "Dance With Hearts and Thoughts", "page": 51,
+      "text": ["When you want to spend some intimate time with someone, play it out. You, the other party, or the Umalagad sets the scene of where it takes place.", "Once the scene and context have been laid out, one of the participants in the dance chooses 1 from below. Once they’ve chosen and it has been resolved, move to the other participant and they get to choose 1 below.", "Ask them a hard question. This should lead to an in-character conversation. Hard question is of course contextual, but it should be whatever either the one being asked or both of the characters in the conversation don’t want to ask or hear.", "Recall something they did before. This can be an event during a venture, leading to an in-character conversation.", "Bring up a topic. This can be any topic: the warlord you killed in your last violent encounter, the new weapon you created, the meaning of debt, if love is real, etc. Try to bring up topics that will bring your character into entanglements.", "Reveal a vulnerable part of you. Show them something you don’t usually show people. A soft side of you. Perhaps your love for music, or a natural affinity to dogs. Whatever it is, it should be something that changes their perception of you.", "Irritate them. Do something bad, something they don’t like. They get to tell you what it is they do that they don’t like.", "Once both participants have chosen, move on to the Climax of the scene. During the climax, both of the participants choose 1 from below, whichever makes most sense according to the ongoing fiction.", "Things get heated. An argument erupts. Things don’t look good for the both of you. Play out how you resolve this. If you don’t, that’s still okay.", "Things get hot. Something good happened along the way. Suddenly one of you is pinned against the wall, staring at each other, feeling each other’s hot breath. Play out how this ends.", "Things get soft. The participants open up, becoming emotional and finally, accepting whatever comes out of the scene. Play this out to find out what happens.", "Things work out. The scene ends up fruitful for both participants: maybe they find a new resolve, change their conviction, they find a new bond, or maybe they just learn something new about each other in general. Play it out to find out what it is.", "After the Climax, both characters give each other Debt, no matter how it goes down. According to the fiction, this might create another Complication."]
+    },
+    {
+      "name": "Retrain", "page": 52,
+      "text": ["If there is someone to teach you, you can reevaluate your own Techniques. If you do, spend a downtime Action to change any number of your Techniques into the same number of Techniques of your choice (retraining 3 Techniques means you replace 3 Techniques). Keep in mind the prerequisites of each Technique."]
+    },
+    {
+      "name": "Dive Into Complications", "page": 52,
+      "text": ["Choose yourself and two more people. Following the fiction, the three of you fall into a Complication. Define what it is. The context of your Complication might have been because of something that happened outside of Downtime."]
+    },
+    {
+      "name": "Heal Injuries", "page": 52,
+      "text": ["When you choose to heal any injury that you currently have, roll a d6."],
+      "roll": { "die": 6, "rows": [
+        { "from": 5, "to": 6, "text": "you heal it no problem." },
+        { "from": 2, "to": 4, "text": "you have had to get someone’s help to heal it. Define who and play it out." },
+        { "from": 1, "to": 1, "text": "you heal it, but you owe someone now." }
+      ] }
+    },
+    {
+      "name": "Feast", "page": 52,
+      "text": ["When going into a feast, you can sometimes choose to hold the feast itself, in which case you might get some prospects and connections. Whatever happens in a Feast, roll a d10"],
+      "roll": { "die": 10, "rows": [
+        { "from": 1, "to": 1, "text": "You find someone that is interested in you, and they might give you help." },
+        { "from": 2, "to": 2, "text": "You drank a bit too much. Something unfortunate happened during the Feast, tell the group what it is." },
+        { "from": 3, "to": 3, "text": "You impressed or helped a person or a group of people: you know them now, and they give you their Debt." },
+        { "from": 4, "to": 4, "text": "Someone helped you during the Feast. Give them your Debt. What happened? Who were they?" },
+        { "from": 5, "to": 5, "text": "You traded with another person: give up one of your items or equipment and get another one of equal value (ie. If you give up a commodity in that area, you gain something that is also a commodity in that area)." },
+        { "from": 6, "to": 6, "text": "You attract attention that you really didn’t want. What is this attention? How is it a detriment to you?" },
+        { "from": 7, "to": 7, "text": "You blasphemed or otherwise offended an important person during the feast. Who was it? You must make amends: you gain their Debt." },
+        { "from": 8, "to": 8, "text": "You did something you immediately regret to someone in particular. What was it? Give them Debt." },
+        { "from": 9, "to": 9, "text": "You revealed something to someone that you should not have revealed anything to. What is it and who?" },
+        { "from": 10, "to": 10, "text": "You have no idea how but you are suddenly entrapped in obligations with another person from the feast. Perhaps it is marriage, perhaps it is work. Whatever it is, deal with it." }
+      ] }
+    }
+  ]
+}

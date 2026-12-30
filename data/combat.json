@@ -1,0 +1,17 @@
+{
+  "source": "Gubat Banwa Online rulebook v1.3, Violence chapter, p.57 and p.58",
+  "beatsPerFulmination": 3,
+  "start": "At the start of your Fulmination, roll Fray Teeth > end any effects that end on Start of Fulmination > Perform any effects that can be done during Start of Fulmination.",
+  "end": "End and/or perform any effects that end on at the end of your Fulmination > Tick down durations of all Status Dice by 1 > Then your Fulmination ends and you can only Fulminate again on the next Strike.",
+  "actions": [
+    { "name": "Inflict Violence", "cost": 1, "text": "Unleash one of your Discipline’s Inflict Violences, the fundamental strikes of your art." },
+    { "name": "Deflect", "cost": 1, "text": "Bank 1 Defend." },
+    { "name": "Interact", "cost": 1, "text": "Interact with an item you have. You can also use this as a general technique for any improvised actions (such as sharing items, etc.)" },
+    { "name": "Leap", "cost": 1, "text": "Rush equal to half of your SPD, but only in a straight line. If you move across any kind of terrain, you can jump off of it to rush 2 from the terrain, but you must end in normal terrain." },
+    { "name": "Make Vulnerable", "cost": 1, "text": "Spend 1 Debt from an adjacent fighter and force them to choose: suffer Sunder (1) or they gain 2 Debt to you at the end of Violence." },
+    { "name": "Raise", "cost": 1, "text": "Heal 1 to one Critical ally adjacent to you." },
+    { "name": "Surge", "cost": 1, "text": "Heal 1/4 of your HP, gain POS and RES Up (2), and then cleanse all Fray. 1/Violence." },
+    { "name": "Shove", "cost": 1, "text": "Push 1 an adjacent fighter or object." },
+    { "name": "Stride", "cost": 1, "text": "Move a number of squares up to your SPD." }
+  ]
+}

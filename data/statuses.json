@@ -1,0 +1,88 @@
+{
+  "source": "Gubat Banwa Core Rulebook v1.3, pp.60",
+  "rules": {
+    "statusDie": "When you gain a Status Effect, take a d6 (Status Die) and set it at the Duration dictated by the status in parenthesis (ie. Bleed (1) would have you put down a d6 at 1). Every end of your Fulmination, tick down the d6 by 1. If it is at 1, remove that Status. Whenever you gain a Status that you already have, simply add the duration to the current duration and set the d6 to that. This means statuses cannot go beyond 6.",
+    "critical": "When an attack would bring a Kadungganan to 0 HP, they simply stay at 0 HP. While at 0 HP, they are Critical. While Critical, they can Fulminate as normal. However, if an attack should bring them to below 0 HP, then the attacker gets to inflict a Deathblow on the Kadungganan, making them Defeated.",
+    "defeated": "Defeated means you are removed from play until the end of Violence. Afterwards, your Kadungganan suffers a Wound Consequence."
+  },
+  "boons": [
+    {
+      "name": "[Ability] Up",
+      "effect": "[Ability] can be either BRV, FTH, POS, RES, or SPD. [Ability] Up grants the defined Ability +2."
+    },
+    {
+      "name": "[Element] Conditioning",
+      "effect": "[Element] is an attack Element. Having Conditioning to an Element gives you +1 Defend against attacks of that element."
+    },
+    {
+      "name": "Float",
+      "effect": "Ignore all terrain."
+    },
+    {
+      "name": "Protect",
+      "effect": "You have 1 Defend against all sources of Hits."
+    },
+    {
+      "name": "Regen",
+      "effect": "Short for “regeneration”. Every start of Fulmination, you heal 1."
+    },
+    {
+      "name": "Stealth",
+      "effect": "Cannot be a valid target for any melee or ranged attack or effect. Immediately lose this when dealing or suffering damage."
+    },
+    {
+      "name": "Stability",
+      "effect": "You cannot be forcibly moved unless you choose to be."
+    }
+  ],
+  "banes": [
+    {
+      "name": "[Ability] Down",
+      "effect": "[Ability] can be either BRV, FTH, POS, RES, or SPD. [Ability] Down grants the defined Ability -2."
+    },
+    {
+      "name": "[Element] Vulnerability",
+      "effect": "[Element] is an attack Element. Having Vulnerability to an Element makes you suffer +1 Hit against attacks of that Element."
+    },
+    {
+      "name": "Bleed",
+      "effect": "Whenever you move, whether voluntarily or involuntarily, you suffer 1 True Hit per instance of movement."
+    },
+    {
+      "name": "Daze",
+      "effect": "You can only target close fighters. Lose all Stances."
+    },
+    {
+      "name": "Eviscerate",
+      "effect": "Discard 1 Defend from your Defense Teeth."
+    },
+    {
+      "name": "Juggle",
+      "effect": "All attacks against you have Sharpness, and you lose all Stances and cannot take new ones."
+    },
+    {
+      "name": "Provoke",
+      "effect": "All your attacks must include the fighter that last provoked you as a target and you cannot move further away from them."
+    },
+    {
+      "name": "Slow",
+      "effect": "You cannot Fulminate until all other fighters in the field have already Fulminated, not including other fighters with Slow, and you also cannot Fulminate more than once in a Strike."
+    },
+    {
+      "name": "Stop",
+      "effect": "You cannot move voluntarily."
+    },
+    {
+      "name": "Sunder",
+      "effect": "All your Defense Teeth only generate Defends on 7+."
+    },
+    {
+      "name": "Stun",
+      "effect": "You have -1 Beat on your Fulmination."
+    },
+    {
+      "name": "Unbalance",
+      "effect": "Cannot flank, lose all Stances and cannot take new ones, and you discard the 1st Hit from your Attack Teeth."
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "source": "Gubat Banwa Online rulebook v1.3, Play chapter, p.45 (Honor) and p.46-47 (Debt)",
+  "influence": {
+    "intro": "When you ask something from someone that they would feasibly do (example: giving you something they sell, granting you an estate, giving you retainers, fighting on your side) you may either spend 1 of their Debt that they owe you or spend a number of Honor equal to what they ask for.",
+    "table": [
+      { "disposition": "Something they are likely to do (because they like you, it is easy for them, etc.)", "honor": "1", "base": 1, "die": 0 },
+      { "disposition": "Something they must think about (because it is difficult for them, or they do not particularly like you)", "honor": "1 + 1d4", "base": 1, "die": 4 },
+      { "disposition": "Something they are not likely to do at all (because they don’t like you, or it is an almost impossible task).", "honor": "2 + 1d4", "base": 2, "die": 4 }
+    ]
+  },
+  "barter": "If you have Honor of at least 1, you can spend that Honor to add +1 Tooth to any cast related to haggling with the person.",
+  "npc": "If your Honor ever hits -1 or lower, you become a true villain: your character becomes an Non-Player Character.",
+  "lose": [
+    "Break a promise.",
+    "Kill someone meritorious.",
+    "Are defeated in Violence.",
+    "Suffer Consequences.",
+    "Break a social taboo.",
+    "Blaspheme someone important.",
+    "Inflict violence indiscriminately, without proper conviction.",
+    "Are accused of doing something dishonorable.",
+    "Voluntarily choose not to follow your Conviction."
+  ],
+  "gain": [
+    "Accomplish Victory in Violence.",
+    "Achieve an optional objective in Violence.",
+    "Find a truth about the world.",
+    "Perform a task for someone higher than you.",
+    "Earn the favor of kings.",
+    "Prove your loyalty to another.",
+    "Engage in violence in line with your Conviction, beliefs, and loved ones.",
+    "Prove that you are trustworthy.",
+    "Choose your Conviction, even to the detriment of others."
+  ],
+  "debt": {
+    "using": "When you wish to pull on your Debts, spend 1 of their Debts and choose 1 below:",
+    "usingOptions": [
+      "You can ask them to do a single thing. If they choose not to, they give you another Debt. If they give any more Debt, they must do that thing.",
+      "If you’re attacking a target that owes you, gain 1 Hit.",
+      "If you’re defending against a target that owes you, gain 1 Defend."
+    ],
+    "payingOff": "If you do it, the one you have Debt to discards 1 of your Debt to them. Alternatively, you can spend 1 Honor to cancel out 1 Debt to them.",
+    "transferring": "When you wish to transfer the Debt someone owes to you to someone else, say your reason and how much Debt you wish to transfer, and then transfer that much Debt that the person owes to you to the other person."
+  }
+}
