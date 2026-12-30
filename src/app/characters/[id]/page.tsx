@@ -112,7 +112,7 @@ export default function CharacterSheetPage() {
       <PlayTracker key={tab} character={c} view={tab} />
 
       {/* NARRATIVE PAGE — Identity & background */}
-      <div className={"print-page gap-4 lg:grid-cols-3 hidden print:grid"}>
+      <div className={"print-page gap-4 print:grid-cols-3 hidden print:grid"}>
         {/* left column */}
         <div className="space-y-4">
           <Panel title="Portrait">
@@ -219,8 +219,8 @@ export default function CharacterSheetPage() {
       </div>
 
       {/* COMBAT PAGE — Violence */}
-      <div className={"print-page gap-4 lg:grid-cols-3 hidden print:grid"}>
-        <div className="space-y-4 lg:col-span-1">
+      <div className={"print-page gap-4 print:grid-cols-3 hidden print:grid"}>
+        <div className="space-y-4 print:col-span-1">
           <Panel title="Violence">
             <Field label="Discipline" value={c.disciplines[0]} />
             <Field label="Style" value={c.style} />
@@ -307,7 +307,7 @@ export default function CharacterSheetPage() {
           )}
         </div>
 
-        <div className="space-y-4 lg:col-span-2">
+        <div className="space-y-4 print:col-span-2">
           <Panel title="Techniques & Enlightenment" gold>
             {chosenTechs.length === 0 ? (
               <p className="text-ink/60">No techniques selected.</p>
