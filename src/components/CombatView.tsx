@@ -1,5 +1,6 @@
 "use client";
 
+import { attackPool, attackThreshold, resolveCast, type CastResult } from "@/lib/cast";
 import { useState } from "react";
 import {
   antingAnting,
@@ -35,7 +36,9 @@ export default function CombatView({ character }: { character: Character }) {
   const [dull, setDull] = useState(false);
   const [bonus, setBonus] = useState(0);
   const [defPool, setDefPool] = useState(3);
-  const [result, setResult] = useState<null | { atk: number[]; def: number[]; hits: number; defends: number; thr: number }>(null);
+  const [mods, setMods] = useState({ skewering: false, overwhelming: false, targetEviscerate: false, targetSunder: false, targetConditioning: false, targetVulnerability: false });
+  const [trueHits, setTrueHits] = useState(0);
+  const [result, setResult] = useState<null | { atk: number[]; def: number[]; r: CastResult }>(null);
 
   const save = (p: Partial<Character>) => upsertCharacter({ ...c, ...p });
   const setCb = (p: Partial<CombatState>) => save({ combat: { ...cb, ...p } });
@@ -85,19 +88,16 @@ export default function CombatView({ character }: { character: Character }) {
 
   // ---- Violence Cast (p.58) ----
   const nextAttack = cb.attacks + 1;
-  const combo = nextAttack >= 3 ? 3 : nextAttack === 2 ? 2 : 0;
-  const pool = Math.max(1, eff(calcAb) + (vantage ? 1 : 0) + bonus - combo); // Tumbaga Rule: a pool of 0 still rolls 1
-  const sharpNet = sharp && !dull; // Sharpness and Dullness cancel out
-  const dullNet = dull && !sharp;
-  const thr = sharpNet ? 5 : dullNet ? 7 : 6;
+  const attackerUnbalance = statuses.some((st) => st.name === "Unbalance"); // you discard the first Hit (p.60)
+  const { combo, pool } = attackPool(eff(calcAb), { vantage, bonus, attackNumber: nextAttack });
+  const thr = attackThreshold(sharp, dull); // Sharpness and Dullness cancel out
   const defKey = calcAb === "brv" ? "POS" : "RES";
+  const castInput = { sharpness: sharp, dullness: dull, ...mods, trueHits, attackerUnbalance };
 
   function rollCast() {
     const atk = Array.from({ length: pool }, () => roll(10));
     const def = Array.from({ length: Math.max(1, defPool) }, () => roll(8));
-    const hits = atk.reduce((n, d) => n + (d === 10 ? 2 : d >= thr ? 1 : 0), 0);
-    const defends = def.filter((d) => d >= 6).length;
-    setResult({ atk, def, hits, defends, thr });
+    setResult({ atk, def, r: resolveCast({ atk, def, ...castInput }) });
   }
 
   return (
@@ -232,9 +232,26 @@ export default function CombatView({ character }: { character: Character }) {
           Roll {pool}d10 · Hit on {thr}+ (a 10 is 2 Hits)
           {combo > 0 && ` · Combo Breaker −${combo}d (attack #${nextAttack} this Fulmination)`}
         </p>
+        <fieldset className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          <legend className="text-xs font-bold uppercase text-maroon">This attack</legend>
+          <label className="flex items-center gap-1"><input type="checkbox" checked={mods.skewering} onChange={(e) => setMods({ ...mods, skewering: e.target.checked })} /> Skewering</label>
+          <label className="flex items-center gap-1"><input type="checkbox" checked={mods.overwhelming} onChange={(e) => setMods({ ...mods, overwhelming: e.target.checked })} /> Overwhelming</label>
+          <label className="flex items-center gap-1">
+            True Hits
+            <input type="number" min={0} aria-label="True Hits" className="field-input w-16" value={trueHits} onChange={(e) => setTrueHits(Math.max(0, Number(e.target.value) || 0))} />
+          </label>
+        </fieldset>
+        <fieldset className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          <legend className="text-xs font-bold uppercase text-maroon">Target</legend>
+          <label className="flex items-center gap-1"><input type="checkbox" checked={mods.targetEviscerate} onChange={(e) => setMods({ ...mods, targetEviscerate: e.target.checked })} /> Eviscerate</label>
+          <label className="flex items-center gap-1"><input type="checkbox" checked={mods.targetSunder} onChange={(e) => setMods({ ...mods, targetSunder: e.target.checked })} /> Sunder</label>
+          <label className="flex items-center gap-1"><input type="checkbox" checked={mods.targetConditioning} onChange={(e) => setMods({ ...mods, targetConditioning: e.target.checked })} /> Conditioning (+1 Defend)</label>
+          <label className="flex items-center gap-1"><input type="checkbox" checked={mods.targetVulnerability} onChange={(e) => setMods({ ...mods, targetVulnerability: e.target.checked })} /> Vulnerability (+1 Hit)</label>
+        </fieldset>
         <p className="text-xs text-ink/70">
-          Target rolls {defKey} d8s: 6+ is a Defend and cancels 1 Hit. Apply Skewering, Eviscerate, Unbalance, True Hits
-          and Overwhelming by hand. 0 Hits after defenses: gain a Thunderbolt Token.
+          Target rolls {defKey} d8s: 6+ is a Defend (7+ with Sunder) and cancels 1 Hit.
+          {attackerUnbalance && " You have Unbalance: the first Hit is discarded."} Flanking gives Sharpness; cover, or a ranged attack on an
+          adjacent fighter, gives Dullness. Block is not applied here.
         </p>
         <button type="button" className="btn-primary" onClick={rollCast}>
           Roll Violence Cast
@@ -243,17 +260,19 @@ export default function CombatView({ character }: { character: Character }) {
           <div data-testid="cast-result" className="rounded border border-maroon/30 bg-white p-2">
             <p>
               Attack Teeth: {result.atk.map((d, i) => (
-                <span key={i} className={d >= result.thr ? "font-bold text-maroon" : "text-ink/50"}>{d} </span>
+                <span key={i} className={d >= result.r.threshold ? "font-bold text-maroon" : "text-ink/50"}>{d} </span>
               ))}
             </p>
             <p>
               Defense Teeth: {result.def.map((d, i) => (
-                <span key={i} className={d >= 6 ? "font-bold text-maroon" : "text-ink/50"}>{d} </span>
+                <span key={i} className={d >= (mods.targetSunder ? 7 : 6) ? "font-bold text-maroon" : "text-ink/50"}>{d} </span>
               ))}
             </p>
             <p className="font-display text-lg font-bold">
-              {result.hits} Hits − {result.defends} Defends = {Math.max(0, result.hits - result.defends)} damage
-              {result.hits - result.defends <= 0 && " (0 Hits: gain a Thunderbolt Token)"}
+              {result.r.hits} Hits − {result.r.defends} Defends = {result.r.hitsAfterDefense} through
+              {mods.overwhelming && " ×2 (Overwhelming)"}
+              {trueHits > 0 && ` + ${trueHits} True`} = {result.r.damage} damage
+              {result.r.thunderbolt && " (0 Hits: gain a Thunderbolt Token)"}
             </p>
           </div>
         )}

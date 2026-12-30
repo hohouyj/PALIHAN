@@ -79,9 +79,34 @@ await page.getByLabel("Attack ability").selectOption("brv");
 await page.getByLabel("Target defense dice").fill("4");
 await btn("Roll Violence Cast").click();
 const res = await page.getByTestId("cast-result").innerText();
-const m = res.match(/(\d+) Hits − (\d+) Defends = (\d+) damage/);
-check("roll shows Hits - Defends = damage", !!m && Math.max(0, +m[1] - +m[2]) === +m[3], res);
+const m = res.match(/(\d+) Hits − (\d+) Defends = (\d+) through .*?= (\d+) damage/);
+check("roll shows Hits - Defends = through = damage", !!m && Math.max(0, +m[1] - +m[2]) === +m[3] && +m[3] === +m[4], res);
 check("roll shows 4 attack and 4 defense dice", res.match(/Attack Teeth: ([\d ]+)/)[1].trim().split(/\s+/).length === 4 && res.match(/Defense Teeth: ([\d ]+)/)[1].trim().split(/\s+/).length === 4, res);
+
+// --- special cases with fixed dice (every die rolls its max: d10 = 10 = 2 Hits, d8 = 8 = a Defend)
+await page.evaluate(() => { window.__r = Math.random; Math.random = () => 0.999; });
+const poolN = +(await summary()).match(/Roll (\d+)d10/)[1];
+const dmg = async () => { await btn("Roll Violence Cast").click(); return +(await page.getByTestId("cast-result").innerText()).match(/= (\d+) damage/)[1]; };
+check("fixed dice: 2 Hits per die minus 4 Defends", (await dmg()) === Math.max(0, poolN * 2 - 4), String(poolN));
+await page.getByLabel("Skewering").check();
+check("Skewering discards 1 Defend (+1 damage)", (await dmg()) === Math.max(0, poolN * 2 - 3));
+await page.getByLabel("Eviscerate").check();
+check("target Eviscerate discards another (+1 more)", (await dmg()) === Math.max(0, poolN * 2 - 2));
+await page.getByLabel("Overwhelming").check();
+check("Overwhelming doubles what gets through", (await dmg()) === Math.max(0, poolN * 2 - 2) * 2);
+await page.getByLabel("True Hits").fill("3");
+check("True Hits add on top, uncancelled", (await dmg()) === Math.max(0, poolN * 2 - 2) * 2 + 3);
+await page.getByLabel("Sunder").check();
+await page.getByLabel("Target defense dice").fill("1");
+check("Sunder: d8 8 still defends; 1 defend minus Skewering and Eviscerate = 0", (await dmg()) === poolN * 2 * 2 + 3);
+await page.getByLabel("Conditioning").check();
+check("Conditioning gives back +1 Defend", (await dmg()) === Math.max(0, poolN * 2 - 1) * 2 + 3);
+await page.getByLabel("Vulnerability").check();
+check("Vulnerability adds +1 Hit", (await dmg()) === Math.max(0, poolN * 2 + 1 - 1) * 2 + 3);
+for (const l of ["Skewering", "Eviscerate", "Overwhelming", "Sunder", "Conditioning", "Vulnerability"]) await page.getByLabel(l).uncheck();
+await page.getByLabel("True Hits").fill("0");
+await page.getByLabel("Target defense dice").fill("4");
+await page.evaluate(() => { Math.random = window.__r; });
 
 await page.getByLabel("Vantage").uncheck();
 // --- statuses: Up/Down applied to abilities, chips in vitals bar
@@ -90,6 +115,9 @@ await page.getByRole("button", { name: "Gain (1)" }).click();
 check("status chip shows in the vitals bar", await page.getByLabel("Active statuses").getByText("BRV Down · d1").isVisible());
 check("BRV Down lowers effective BRV 5 -> 3", (await page.getByText("base 5").count()) === 1);
 check("calc uses effective BRV 3 minus Combo Breaker 2 = 1d10", (await summary()).includes("Roll 1d10"), await summary());
+await page.getByLabel("Status to gain").selectOption("Unbalance");
+await page.getByRole("button", { name: "Gain (1)" }).click();
+check("own Unbalance is applied to the cast automatically (first Hit discarded)", await page.getByText(/You have Unbalance: the first Hit is discarded/).isVisible());
 await btn("End of Fulmination").click();
 c = await st();
 check("End of Fulmination: d1 status removed, Beats/attacks reset", c.statuses.length === 0 && c.combat.beats === 0 && c.combat.attacks === 0, JSON.stringify([c.statuses, c.combat]));

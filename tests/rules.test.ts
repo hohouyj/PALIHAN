@@ -6,6 +6,7 @@ import {
   dependentsOf, validate, errorsOf, innateElements, ABILITY_KEYS, automaticAnting, armorPieces,
 } from "../src/lib/rules";
 import { sameDiscipline } from "../src/lib/rules";
+import { resolveCast, attackPool, attackThreshold } from "../src/lib/cast";
 import { splitList, hasPiece, togglePiece, pickWeapon } from "../src/lib/gear";
 import { ELEMENTS, type Character } from "../src/lib/types";
 
@@ -158,6 +159,28 @@ check(`random legal playthroughs: ${runs} level-states, all rule-valid`, errorsS
   check("togglePiece is case-insensitive and removes", togglePiece(a, "SHAWLS") === "lamellar" && hasPiece(a, "Lamellar"));
   check("togglePiece keeps hand-typed extras", togglePiece("Shawls, my odd cloak", "lamellar") === "Shawls, my odd cloak, lamellar");
   check("pickWeapon replaces, and clears on repeat", pickWeapon("bows", "daggers") === "daggers" && pickWeapon("daggers", "Daggers") === "" && pickWeapon(undefined, "bows") === "bows");
+}
+
+// ---------- Violence Cast (p.58-60) ----------
+{
+  const R = (o: Partial<Parameters<typeof resolveCast>[0]>) => resolveCast({ atk: [], def: [], ...o });
+  check("6+ is a Hit and a 10 is 2 Hits", R({ atk: [5, 6, 10, 1] }).rawHits === 3);
+  check("Sharpness makes 5+ hit; Dullness 7+; both cancel", R({ atk: [5, 6, 7], sharpness: true }).rawHits === 3 && R({ atk: [5, 6, 7], dullness: true }).rawHits === 1 && R({ atk: [5, 6, 7], sharpness: true, dullness: true }).rawHits === 2);
+  check("thresholds", attackThreshold(true, false) === 5 && attackThreshold(false, true) === 7 && attackThreshold(true, true) === 6 && attackThreshold() === 6);
+  check("Defends are d8 6+ and cancel Hits 1-for-1", R({ atk: [6, 6, 6], def: [6, 2, 8] }).hitsAfterDefense === 1 && R({ atk: [6, 6, 6], def: [6, 2, 8] }).damage === 1);
+  check("Defends can't cancel more than the Hits", R({ atk: [6], def: [8, 8, 8] }).damage === 0);
+  check("Skewering discards the first Defend", R({ atk: [6, 6], def: [7, 7], skewering: true }).damage === 1);
+  check("Eviscerate (target) discards 1 Defend; with Skewering both", R({ atk: [6, 6], def: [7, 7], targetEviscerate: true }).damage === 1 && R({ atk: [6, 6, 6], def: [7, 7], targetEviscerate: true, skewering: true }).damage === 3);
+  check("discarding can't push Defends below 0", R({ atk: [6], def: [], skewering: true, targetEviscerate: true }).defends === 0);
+  check("attacker Unbalance discards the first Hit", R({ atk: [6, 6], attackerUnbalance: true }).damage === 1 && R({ atk: [10], attackerUnbalance: true }).damage === 1 && R({ atk: [1], attackerUnbalance: true }).damage === 0);
+  check("Sunder: Defends only on 7+", R({ atk: [6, 6], def: [6, 7], targetSunder: true }).defends === 1);
+  check("Conditioning gives +1 Defend, Vulnerability +1 Hit", R({ atk: [6, 6], def: [], targetConditioning: true }).damage === 1 && R({ atk: [6], def: [], targetVulnerability: true }).damage === 2);
+  check("Overwhelming doubles Hits that get through", R({ atk: [6, 6, 6], def: [7], overwhelming: true }).damage === 4);
+  check("True Hits can't be cancelled by Defends and add to damage", R({ atk: [6], def: [8, 8], trueHits: 2 }).damage === 2);
+  check("Overwhelming doesn't double True Hits", R({ atk: [6], def: [], overwhelming: true, trueHits: 2 }).damage === 4);
+  check("Thunderbolt only when 0 Hits get through (and no True Hits)", R({ atk: [1], def: [] }).thunderbolt && R({ atk: [6], def: [8] }).thunderbolt && !R({ atk: [6], def: [] }).thunderbolt && !R({ atk: [1], def: [], trueHits: 1 }).thunderbolt);
+  check("Combo Breaker -2d on 2nd, -3d on 3rd+, Tumbaga floor of 1", attackPool(5, { attackNumber: 1 }).pool === 5 && attackPool(5, { attackNumber: 2 }).pool === 3 && attackPool(5, { attackNumber: 4 }).pool === 2 && attackPool(2, { attackNumber: 3 }).pool === 1);
+  check("vantage +1 and bonus dice are added before Combo Breaker", attackPool(4, { vantage: true, bonus: 2, attackNumber: 2 }).pool === 5);
 }
 
 console.log(`${pass}/${pass + fail} passed`);
