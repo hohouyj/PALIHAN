@@ -16,6 +16,7 @@ Browser tests (Playwright, driving the installed Google Chrome):
 - `legend.mjs`: plays a character from Legend 0 to 8 and past 8 against the Advancement Table (p.193).
 - `builder.mjs`: the builder enforces prerequisites, point budgets, house rules.
 - `pwa.mjs`: manifest, icons, service worker caching, and the whole app working **offline** (including creating a character offline).
+- `dev-host.mjs` (standalone, copies the project and runs its own `next dev` on :3200): clicks through with the real mouse/keyboard from localhost, 127.0.0.1 and 127.0.2.2. Guards the `allowedDevOrigins` setting.
 - `stale-worker.mjs` (standalone, own ports 3113/3114, run after a build): an older service worker left on an address that now serves a dev server removes itself instead of pinning a stale app.
 - `create.mjs`: creating a character like a real user: all 25 Disciplines end to end, why Save is blocked, storage-full and corrupt-data handling, big portraits, phone viewport.
 - `print.mjs`: the printed sheet is two 3-column pages at A4 width and includes inventory, Anting-Anting, gear and warband.
