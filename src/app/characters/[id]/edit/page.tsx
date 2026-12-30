@@ -1,16 +1,12 @@
 "use client";
 
-import { use } from "react";
 import Link from "next/link";
 import CharacterBuilder from "@/components/CharacterBuilder";
 import { useCharacter } from "@/lib/storage";
+import { useCharacterId } from "@/lib/useCharacterId";
 
-export default function EditCharacterPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = use(params);
+export default function EditCharacterPage() {
+  const id = useCharacterId();
   const { character, ready } = useCharacter(id);
 
   if (!ready) return <p className="text-ink/60">Loading…</p>;

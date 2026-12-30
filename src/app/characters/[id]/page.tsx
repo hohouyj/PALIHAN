@@ -1,8 +1,9 @@
 "use client";
 
-import { use, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useCharacter } from "@/lib/storage";
+import { useCharacterId } from "@/lib/useCharacterId";
 import {
   disciplines,
   legendArc,
@@ -53,12 +54,8 @@ function Field({ label, value }: { label: string; value?: string }) {
   );
 }
 
-export default function CharacterSheetPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = use(params);
+export default function CharacterSheetPage() {
+  const id = useCharacterId();
   const { character, ready } = useCharacter(id);
   const [tab, setTab] = useState<"narrative" | "combat">("narrative");
 

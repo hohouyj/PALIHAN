@@ -163,6 +163,7 @@ await page.locator('input[type=file]').setInputFiles(path);
 await page.getByText(/Imported: 1 added/).waitFor();
 check("import (merge) restores the character", (await stored()).name === "Tester");
 await page.locator('input[type=file]').setInputFiles({ name: "bad.json", mimeType: "application/json", buffer: Buffer.from("{nope") });
+await page.getByText("not valid JSON").waitFor({ timeout: 5000 }).catch(() => {});
 check("bad file gives a readable error", await page.getByText("not valid JSON").isVisible());
 await page.locator('input[type=file]').setInputFiles({ name: "wrong.json", mimeType: "application/json", buffer: Buffer.from('{"characters":[{"id":1}]}') });
 check("malformed character rejected", await page.getByText(/malformed/).isVisible());

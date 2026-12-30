@@ -15,6 +15,7 @@ Browser tests (Playwright, driving the installed Google Chrome):
 - `narrative.mjs`: Narrative view (Honor, Debts, Downtime rolls, Inventory, Anting-Anting).
 - `legend.mjs`: plays a character from Legend 0 to 8 and past 8 against the Advancement Table (p.193).
 - `builder.mjs`: the builder enforces prerequisites, point budgets, house rules.
+- `pwa.mjs`: manifest, icons, service worker caching, and the whole app working **offline** (including creating a character offline).
 - `e2e.mjs`: the trackers end to end, backup export/import, compendium pages.
 - `shot_narrative.mjs`: screenshot helper (not a test).
 
