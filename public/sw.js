@@ -139,7 +139,12 @@ async function cacheFirst(request) {
   const cache = await caches.open(ASSETS);
   const hit = await cache.match(request);
   if (hit) return hit;
-  const res = await fetch(request);
+  let res;
+  try {
+    res = await fetch(request);
+  } catch {
+    return Response.error(); // offline or aborted (e.g. the page was left): a plain network error, not a worker crash
+  }
   // Only fingerprinted production files are immutable; anything else (dev server chunks) must not be pinned.
   if (res.ok && /immutable/i.test(res.headers.get("cache-control") || "")) cache.put(request, res.clone());
   return res;
@@ -153,7 +158,7 @@ async function staleWhileRevalidate(request) {
       if (res.ok) cache.put(request, res.clone());
       return res;
     })
-    .catch(() => hit);
+    .catch(() => hit || Response.error());
   return hit || net;
 }
 

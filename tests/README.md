@@ -43,3 +43,7 @@ A feature or bug fix is not done until it is tested the way the app is really us
 5. **Canaries.** For every class of environment bug, keep a test that deliberately re-creates it and asserts the detector
    fails (see the canary in `dev-host.mjs`), so a blind detector cannot pass unnoticed.
 6. **Never touch** `.next/dev` or a dev server you did not start; tests that need a dev server copy the project to a temp dir.
+
+**Browsers.** `lib.mjs` reads `BROWSER=chrome|firefox|webkit` (WebKit is the Safari engine; install once with
+`npx playwright install firefox webkit`). `npm test` runs the whole UI suite on all three, then the dev-server test.
+The one known gap: Playwright's Firefox cannot take a service worker offline, so that single offline check prints SKIP there.

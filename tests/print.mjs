@@ -1,9 +1,9 @@
 // Print layout: the printed sheet is two 3-column pages (Narrative, Combat) at A4 width. usage (from PALIHAN/, server on :3111): node tests/print.mjs [base]
-import { chromium } from "playwright";
+import { launch } from "./lib.mjs";
 const base = process.argv[2] ?? "http://localhost:3111";
 let pass = 0, fail = 0;
 const check = (n, ok, d = "") => { ok ? pass++ : fail++; console.log(`${ok ? "PASS" : "FAIL"}  ${n}${ok ? "" : "  -> " + d}`); };
-const b = await chromium.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true });
+const b = await launch();
 const page = await (await b.newContext({ viewport: { width: 794, height: 1123 } })).newPage();
 await page.addInitScript(() => localStorage.setItem("gubat-banwa:characters", JSON.stringify([{
   id: "p1", name: "Print Test", folk: "Bamboofolk", alignments: { fire: 4, water: 3, metal: 3, air: 2, earth: 2 }, legend: 4, honor: 3,

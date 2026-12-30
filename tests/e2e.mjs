@@ -1,6 +1,6 @@
 // End-to-end check of the PALIHAN play trackers (Narrative + Combat views) against a running server.
 // usage: node e2e.mjs http://localhost:3111
-import { chromium } from "playwright";
+import { launch } from "./lib.mjs";
 import fs from "node:fs";
 
 const base = process.argv[2] ?? "http://localhost:3111";
@@ -21,10 +21,7 @@ const old = {
   createdAt: 1, updatedAt: 1,
 };
 
-const browser = await chromium.launch({
-  executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-  headless: true,
-});
+const browser = await launch();
 const ctx = await browser.newContext({ acceptDownloads: true });
 const page = await ctx.newPage();
 const errors = [];

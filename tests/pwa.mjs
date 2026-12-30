@@ -1,6 +1,6 @@
 // Tests PALIHAN's PWA: manifest, icons, service worker, and that the whole app works OFFLINE.
 // usage (from PALIHAN/, server on :3111, production build): node tests/pwa.mjs [base]
-import { chromium } from "playwright";
+import { launch, BROWSER } from "./lib.mjs";
 const base = process.argv[2] ?? "http://localhost:3111";
 let pass = 0, fail = 0;
 const check = (n, ok, d = "") => { ok ? pass++ : fail++; console.log(`${ok ? "PASS" : "FAIL"}  ${n}${ok ? "" : "  -> " + d}`); };
@@ -9,7 +9,7 @@ const ch = {
   attributes: { brv: 5, fth: 3, pos: 4, res: 3, spd: 3 }, alignments: { fire: 4, water: 3, metal: 3, air: 2, earth: 2 },
   disciplines: ["Beast Hunter"], techniques: [], createdAt: 1, updatedAt: 1,
 };
-const b = await chromium.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true });
+const b = await launch();
 const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
 const page = await ctx.newPage();
 const errs = [], bad = [];
@@ -111,7 +111,8 @@ check("offline: its edit page opens too", await page.getByRole("button", { name:
 check("offline: the URL stayed on the new id (shell did not rewrite it)", page.url().endsWith(`/characters/${created.id}/edit`));
 
 await page.goto(`${base}/not-a-saved-page`);
-check("offline: an unsaved page shows the friendly offline page, not a browser error", await offlineText() && (await page.getByRole("link", { name: "Go to My Characters" }).count()) === 1);
+if (BROWSER === "firefox") console.log("SKIP  offline: friendly offline page (Playwright's Firefox does not apply offline mode to the service worker's own fetches, so the server's real 404 is returned)");
+else check("offline: an unsaved page shows the friendly offline page, not a browser error", await offlineText() && (await page.getByRole("link", { name: "Go to My Characters" }).count()) === 1);
 
 // ===== back online =====
 online = true;

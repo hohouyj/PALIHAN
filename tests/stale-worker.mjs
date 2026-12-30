@@ -1,6 +1,6 @@
 // A leftover (older) service worker must not pin a stale app when the same address later serves a dev server.
 // Standalone: starts its own servers on :3113/:3114, so it is not in run-ui.sh. usage (from PALIHAN/, after npm run build): node tests/stale-worker.mjs
-import { chromium } from "playwright";
+import { launch } from "./lib.mjs";
 import { execSync, spawn } from "node:child_process";
 import http from "node:http";
 import fs from "node:fs";
@@ -15,7 +15,7 @@ process.on("exit", restore);
 const start = (cmd) => spawn("sh", ["-c", cmd], { stdio: "ignore", detached: true });
 const waitUp = async (p) => { for (let i = 0; i < 60; i++) { try { if ((await fetch(`http://localhost:${p}/characters`)).ok) return; } catch {} await new Promise((r) => setTimeout(r, 1000)); } };
 const pidOn = (p) => { try { return +sh(`lsof -ti tcp:${p} -sTCP:LISTEN`).trim().split("\n")[0]; } catch { return 0; } };
-const b = await chromium.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true });
+const b = await launch();
 const ctx0 = await b.newContext({ viewport: { width: 1280, height: 1000 } });
 const page = await ctx0.newPage();
 start(`./node_modules/.bin/next start -p ${port} > /dev/null 2>&1`); await waitUp(port);

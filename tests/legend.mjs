@@ -1,7 +1,7 @@
 // Plays a character from Legend 0 to 8 (and past 8) through the real UI and checks every step
 // against the rulebook's Advancement Table (p.193, verified against the rendered page) and p.48.
 // usage (from PALIHAN/, with `npm run build` done and `next start -p 3111` running): node tests/legend.mjs [base]
-import { chromium } from "playwright";
+import { launch } from "./lib.mjs";
 import fs from "node:fs";
 const base = process.argv[2] ?? "http://localhost:3111";
 let pass = 0, fail = 0;
@@ -48,7 +48,7 @@ const ch = {
   createdAt: 1, updatedAt: 1,
 };
 
-const b = await chromium.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true });
+const b = await launch();
 const page = await (await b.newContext({ viewport: { width: 1280, height: 1000 } })).newPage();
 const errs = [];
 page.on("pageerror", (e) => errs.push(String(e)));

@@ -1,5 +1,5 @@
 // Tests PALIHAN's play-first Combat view (CombatView). usage (from PALIHAN/, server on :3111): node tests/combat.mjs [base]
-import { chromium } from "playwright";
+import { launch } from "./lib.mjs";
 const base = process.argv[2] ?? "http://localhost:3111";
 let pass = 0, fail = 0;
 const check = (n, ok, d = "") => { ok ? pass++ : fail++; console.log(`${ok ? "PASS" : "FAIL"}  ${n}${ok ? "" : "  -> " + d}`); };
@@ -10,7 +10,7 @@ const ch = {
   disciplines: ["Beast Hunter"], techniques: ["Balatik Trap Technique"],
   equippedTechniques: ["Balatik Trap Technique"], alignmentRoles: { sword: "fire", crown: "water", mask: "metal" }, createdAt: 1, updatedAt: 1,
 };
-const b = await chromium.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true });
+const b = await launch();
 const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
 const page = await ctx.newPage();
 const errs = [];

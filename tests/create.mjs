@@ -1,11 +1,12 @@
 // Creating a character as a real user would: every Discipline end-to-end, blocked-Save explanation, storage failures, big portraits,
 // corrupt saved data, phone viewport. usage (from PALIHAN/, server on :3111): node tests/create.mjs [base]
-import { chromium, devices } from "playwright";
+import { devices } from "playwright";
+import { launch } from "./lib.mjs";
 import zlib from "node:zlib";
 const base = process.argv[2] ?? "http://localhost:3111";
 let pass = 0, fail = 0;
 const check = (n, ok, d = "") => { ok ? pass++ : fail++; console.log(`${ok ? "PASS" : "FAIL"}  ${n}${ok ? "" : "  -> " + d}`); };
-const b = await chromium.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true });
+const b = await launch();
 const newPage = async (opts = { viewport: { width: 1280, height: 1000 } }) => {
   const ctx = await b.newContext(opts); const page = await ctx.newPage();
   page.errs = []; page.on("pageerror", (e) => page.errs.push(String(e).slice(0, 150)));

@@ -1,10 +1,10 @@
 // Tests that PALIHAN's builder ENFORCES the rulebook (prereqs, point budgets, limits, house rules).
 // usage (from PALIHAN/, with `npm run build` done and `next start -p 3111` running): node tests/builder.mjs [base]
-import { chromium } from "playwright";
+import { launch } from "./lib.mjs";
 const base = process.argv[2] ?? "http://localhost:3111";
 let pass = 0, fail = 0;
 const check = (n, ok, d = "") => { ok ? pass++ : fail++; console.log(`${ok ? "PASS" : "FAIL"}  ${n}${ok ? "" : "  -> " + d}`); };
-const b = await chromium.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true });
+const b = await launch();
 const page = await (await b.newContext({ viewport: { width: 1280, height: 1000 } })).newPage();
 const errs = [];
 page.on("pageerror", (e) => errs.push(String(e)));

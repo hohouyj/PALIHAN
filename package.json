@@ -9,8 +9,10 @@
     "typecheck": "tsc --noEmit",
     "test:unit": "tsx tests/rules.test.ts",
     "test:ui": "sh tests/run-ui.sh",
-    "test": "npm run test:unit && npm run build && npm run test:ui && npm run test:dev",
-    "test:dev": "node tests/dev-host.mjs"
+    "test": "npm run test:unit && npm run build && npm run test:ui && npm run test:ui:firefox && npm run test:ui:webkit && npm run test:dev",
+    "test:dev": "node tests/dev-host.mjs",
+    "test:ui:firefox": "BROWSER=firefox sh tests/run-ui.sh",
+    "test:ui:webkit": "BROWSER=webkit sh tests/run-ui.sh"
   },
   "dependencies": {
     "next": "^16.5.3",
