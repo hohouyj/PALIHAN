@@ -75,6 +75,19 @@ check("Pit Trap now learnable after Balatik", (await shown("Pit Trap Technique")
 await stepBtn(8);
 check("new character: no free-text Items box, only a pointer to the Inventory", (await page.getByTestId("items-hint").isVisible()) && (await page.getByText(/^Items \(old free text/).count()) === 0);
 
+// ===== accessibility: every builder control has a label =====
+await page.goto(`${base}/characters/new`);
+await page.getByRole("button", { name: /^1\./ }).waitFor();
+for (let n = 1; n <= 8; n++) {
+  await stepBtn(n);
+  const unlabeled = await page.evaluate(() =>
+    [...document.querySelectorAll("main input, main select, main textarea, form input, form select, form textarea")]
+      .filter((e) => e.offsetParent !== null && e.type !== "hidden" && e.type !== "file")
+      .filter((e) => !(e.labels && e.labels.length) && !e.getAttribute("aria-label") && !e.closest("label"))
+      .map((e) => `${e.tagName}:${e.placeholder || e.name || e.className.slice(0, 20)}`));
+  check(`step ${n}: every control has a label`, unlabeled.length === 0, unlabeled.join(" | "));
+}
+
 // ===== Legend > 0: search spans every Discipline =====
 await page.evaluate(() => localStorage.setItem("gubat-banwa:characters", JSON.stringify([{
   id: "g1", name: "Gear", folk: "Bamboofolk", alignments: { fire: 5, water: 4, metal: 3, air: 3, earth: 2 }, legend: 2, honor: 1,

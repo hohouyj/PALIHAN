@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { upsertCharacter, useCharacters } from "@/lib/storage";
-import { legendArc } from "@/lib/data";
+import { HONOR_MAX, HONOR_UI_MIN, legendArc } from "@/lib/data";
 import { debtTotals, groupWarbands, unaffiliated } from "@/lib/warband";
 import { Stepper } from "@/components/ui";
 import type { Character } from "@/lib/types";
 
-const MAX_HONOR = 8;
+
 
 function Member({ c }: { c: Character }) {
   const { owed, owe } = debtTotals(c);
@@ -34,7 +34,7 @@ function Member({ c }: { c: Character }) {
         </div>
         <div>
           <p className="text-xs font-semibold uppercase text-ink/60">Honor</p>
-          <Stepper label={`${c.name} Honor`} value={c.honor} min={-10} max={MAX_HONOR} onChange={(v) => save({ honor: v })} />
+          <Stepper label={`${c.name} Honor`} value={c.honor} min={HONOR_UI_MIN} max={HONOR_MAX} onChange={(v) => save({ honor: v })} />
         </div>
         <div className="text-sm">
           <p className="text-xs font-semibold uppercase text-ink/60">Debts</p>

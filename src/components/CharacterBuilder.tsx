@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   cultures,
@@ -122,19 +122,21 @@ function ChooseOrRoll({
   value: string | undefined;
   onChange: (v: string) => void;
 }) {
+  const fid = useId();
   function roll() {
     onChange(options[Math.floor(Math.random() * options.length)]);
   }
   return (
     <div>
       <div className="flex items-center justify-between">
-        <label className="field-label">{label}</label>
+        <label htmlFor={fid} className="field-label">{label}</label>
         <button type="button" onClick={roll} className="text-xs text-gold-dark hover:underline">
           🎲 Roll
         </button>
       </div>
       {hint && <p className="mb-1 text-xs text-ink/60">{hint}</p>}
       <textarea
+        id={fid}
         value={value ?? ""}
         onChange={(e) => onChange(e.target.value)}
         rows={2}
@@ -289,8 +291,8 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
         {step === 0 && (
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="field-label">Name</label>
-              <input
+              <label htmlFor="bf-1" className="field-label">Name</label>
+              <input id="bf-1"
                 className="field-input"
                 value={char.name}
                 onChange={(e) => patch({ name: e.target.value })}
@@ -298,24 +300,24 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
               />
             </div>
             <div>
-              <label className="field-label">Pronouns</label>
-              <input
+              <label htmlFor="bf-2" className="field-label">Pronouns</label>
+              <input id="bf-2"
                 className="field-input"
                 value={char.pronouns ?? ""}
                 onChange={(e) => patch({ pronouns: e.target.value })}
               />
             </div>
             <div>
-              <label className="field-label">Player</label>
-              <input
+              <label htmlFor="bf-3" className="field-label">Player</label>
+              <input id="bf-3"
                 className="field-input"
                 value={char.player ?? ""}
                 onChange={(e) => patch({ player: e.target.value })}
               />
             </div>
             <div>
-              <label className="field-label">Player Pronouns</label>
-              <input
+              <label htmlFor="bf-4" className="field-label">Player Pronouns</label>
+              <input id="bf-4"
                 className="field-input"
                 value={char.playerPronouns ?? ""}
                 onChange={(e) => patch({ playerPronouns: e.target.value })}
@@ -389,8 +391,8 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
         {step === 2 && (
           <div className="space-y-4">
             <div>
-              <label className="field-label">Culture</label>
-              <select
+              <label htmlFor="bf-5" className="field-label">Culture</label>
+              <select id="bf-5"
                 className="field-input"
                 value={char.culture?.name ?? ""}
                 onChange={(e) =>
@@ -477,8 +479,8 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
         {step === 4 && (
           <div className="space-y-4">
             <div>
-              <label className="field-label">Discipline</label>
-              <select
+              <label htmlFor="bf-6" className="field-label">Discipline</label>
+              <select id="bf-6"
                 className="field-input"
                 value={char.disciplines[0] ?? ""}
                 onChange={(e) => {
@@ -513,8 +515,8 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="field-label">Weapon (choose 1)</label>
-                    <input
+                    <label htmlFor="bf-7" className="field-label">Weapon (choose 1)</label>
+                    <input id="bf-7"
                       className="field-input"
                       value={char.weapon ?? ""}
                       onChange={(e) => patch({ weapon: e.target.value })}
@@ -529,8 +531,8 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
                     <p className="mt-1 text-xs text-ink/60">Tap a suggestion or type your own; any weapon is allowed.</p>
                   </div>
                   <div>
-                    <label className="field-label">Armor (choose 2)</label>
-                    <input
+                    <label htmlFor="bf-8" className="field-label">Armor (choose 2)</label>
+                    <input id="bf-8"
                       className="field-input"
                       value={char.armor ?? ""}
                       onChange={(e) => patch({ armor: e.target.value })}
@@ -715,13 +717,13 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
             <div className="grid gap-3 sm:grid-cols-3">
               {(["sword", "crown", "mask"] as const).map((role) => (
                 <div key={role}>
-                  <label className="field-label">
+                  <label htmlFor={`bf-role-${role}`} className="field-label">
                     {cap(role)}{" "}
                     <span className="font-normal normal-case text-ink/50">
                       ({role === "sword" ? "Natural" : role === "crown" ? "Tender/Vuln." : "Barrier/Cond."})
                     </span>
                   </label>
-                  <select
+                  <select id={`bf-role-${role}`}
                     className="field-input"
                     value={char.alignmentRoles?.[role] ?? ""}
                     onChange={(e) => setAlignmentRole(role, e.target.value as Element)}
@@ -806,16 +808,16 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
             </datalist>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="field-label">Warband Name</label>
-                <input
+                <label htmlFor="bf-9" className="field-label">Warband Name</label>
+                <input id="bf-9"
                   className="field-input"
                   value={char.warband?.name ?? ""}
                   onChange={(e) => patch({ warband: { ...char.warband, name: e.target.value } })}
                 />
               </div>
               <div>
-                <label className="field-label">Warband Nature (d10 table, p.187)</label>
-                <input
+                <label htmlFor="bf-10" className="field-label">Warband Nature (d10 table, p.187)</label>
+                <input id="bf-10"
                   className="field-input"
                   list="warband-natures"
                   value={char.warband?.nature ?? ""}
@@ -823,16 +825,16 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
                 />
               </div>
               <div>
-                <label className="field-label">Warband Conviction</label>
-                <input
+                <label htmlFor="bf-11" className="field-label">Warband Conviction</label>
+                <input id="bf-11"
                   className="field-input"
                   value={char.warband?.conviction ?? ""}
                   onChange={(e) => patch({ warband: { ...char.warband, conviction: e.target.value } })}
                 />
               </div>
               <div>
-                <label className="field-label">How you met</label>
-                <input
+                <label htmlFor="bf-12" className="field-label">How you met</label>
+                <input id="bf-12"
                   className="field-input"
                   value={char.warband?.howMet ?? ""}
                   onChange={(e) => patch({ warband: { ...char.warband, howMet: e.target.value } })}
@@ -840,8 +842,8 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
               </div>
             </div>
             <div>
-              <label className="field-label">Anting-Anting ({arc.antingSlots} slots at Arc {arc.arc})</label>
-              <textarea
+              <label htmlFor="bf-13" className="field-label">Anting-Anting ({arc.antingSlots} slots at Arc {arc.arc})</label>
+              <textarea id="bf-13"
                 className="field-input"
                 rows={2}
                 value={char.antingAnting ?? ""}
@@ -850,8 +852,8 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
             </div>
             {(char.items ?? "").trim() ? (
               <div>
-                <label className="field-label">Items (old free text: import it into the Inventory box on the Narrative tab)</label>
-                <textarea
+                <label htmlFor="bf-14" className="field-label">Items (old free text: import it into the Inventory box on the Narrative tab)</label>
+                <textarea id="bf-14"
                   className="field-input"
                   rows={3}
                   value={char.items ?? ""}
@@ -864,8 +866,8 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
               </p>
             )}
             <div>
-              <label className="field-label">Notes</label>
-              <textarea
+              <label htmlFor="bf-15" className="field-label">Notes</label>
+              <textarea id="bf-15"
                 className="field-input"
                 rows={3}
                 value={char.notes ?? ""}
@@ -935,8 +937,8 @@ function SubSelect({
 }) {
   return (
     <div>
-      <label className="field-label">{label}</label>
-      <select
+      <label htmlFor="bf-16" className="field-label">{label}</label>
+      <select id="bf-16"
         className="field-input"
         value={value ?? ""}
         onChange={(e) => onChange(e.target.value)}
