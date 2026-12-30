@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import SiteNav from "@/components/SiteNav";
 import PwaRegister from "@/components/PwaRegister";
+import StorageBanner from "@/components/StorageBanner";
 
 export const metadata: Metadata = {
   title: "Gubat Banwa — Compendium & Character Builder",
@@ -38,6 +39,7 @@ export default function RootLayout({
           Fan-made reference tool. Gubat Banwa is © makapatag / Swordsfall.
           Character data is stored only in your browser.
           <PwaRegister />
+          <StorageBanner />
         </footer>
       </body>
     </html>

@@ -102,7 +102,13 @@ export function importCharacters(incoming: Character[], mode: "merge" | "replace
 
 function saveAll(chars: Character[]) {
   if (!isBrowser()) return;
-  window.localStorage.setItem(KEY, JSON.stringify(chars));
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(chars));
+  } catch (e) {
+    // Quota exceeded (large portraits are the usual cause) or storage blocked (private mode).
+    window.dispatchEvent(new CustomEvent("gb-storage-error", { detail: String((e as Error)?.message ?? e) }));
+    throw new Error("Could not save: browser storage is full or blocked.");
+  }
   // notify listeners in the same tab
   window.dispatchEvent(new Event("gb-characters-changed"));
 }

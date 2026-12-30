@@ -196,15 +196,33 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
   const arc = legendArc(char.legend);
 
   function save() {
-    const saved = upsertCharacter({ ...char, name: char.name.trim() || "Unnamed Kadungganan" });
-    router.push(`/characters/${saved.id}`);
+    setSaveError("");
+    try {
+      const saved = upsertCharacter({ ...char, name: char.name.trim() || "Unnamed Kadungganan" });
+      router.push(`/characters/${saved.id}`);
+    } catch {
+      setSaveError(
+        "Could not save: this browser's storage is full or blocked. Remove the portrait or delete old characters (export a backup first), then try again.",
+      );
+    }
   }
 
   function handlePortrait(file: File | undefined) {
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => patch({ portrait: reader.result as string });
-    reader.readAsDataURL(file);
+    // Shrink to at most 480px so a phone photo can't fill the browser's ~5 MB of storage.
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 480 / Math.max(img.width, img.height));
+      const cv = document.createElement("canvas");
+      cv.width = Math.max(1, Math.round(img.width * scale));
+      cv.height = Math.max(1, Math.round(img.height * scale));
+      cv.getContext("2d")?.drawImage(img, 0, 0, cv.width, cv.height);
+      patch({ portrait: cv.toDataURL("image/jpeg", 0.85) });
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => URL.revokeObjectURL(url);
+    img.src = url;
   }
 
   const house = !!char.houseRules;
@@ -212,6 +230,7 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
   const errors = errorsOf(issues);
   const [techNote, setTechNote] = useState("");
   const [techDisc, setTechDisc] = useState("");
+  const [saveError, setSaveError] = useState("");
   const [techQuery, setTechQuery] = useState("");
   const [techShow, setTechShow] = useState<"all" | "learned" | "learnable" | "locked">("all");
   const q = techQuery.trim().toLowerCase();
@@ -899,7 +918,18 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
         >
           ← Back
         </button>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {errors.length > 0 && !house && (
+            <p role="status" data-testid="save-blocked" className="max-w-xs text-right text-xs text-maroon">
+              Can&apos;t save yet: {errors[0].message}
+              {errors.length > 1 ? ` (+${errors.length - 1} more, see Rules check below)` : ""}
+            </p>
+          )}
+          {saveError && (
+            <p role="alert" data-testid="save-error" className="max-w-xs text-right text-xs text-red-800">
+              {saveError}
+            </p>
+          )}
           <button
             type="button"
             onClick={save}
