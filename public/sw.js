@@ -12,7 +12,7 @@ const PAGES = `palihan-pages-${VERSION}`;
 const ASSETS = `palihan-assets-${VERSION}`;
 const CORE = [
   "/", "/characters", "/characters/new", "/disciplines", "/techniques", "/cultures", "/folk",
-  "/backgrounds", "/advancement", "/statuses", "/anting-anting",
+  "/backgrounds", "/advancement", "/statuses", "/anting-anting", "/warband",
   // Character pages read their id from the address bar, so any cached one can serve any id. These two
   // always exist as shells for characters created while offline.
   "/characters/_shell", "/characters/_shell/edit",

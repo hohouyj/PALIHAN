@@ -49,7 +49,7 @@ const pages = await cached("palihan-pages-v1");
 const assets = await cached("palihan-assets-v1");
 for (const p of ["/", "/characters", "/characters/new", "/disciplines", "/techniques", "/cultures", "/folk", "/backgrounds", "/advancement", "/statuses", "/anting-anting"])
   if (!pages.includes(p)) check(`core page cached: ${p}`, false);
-check("all 11 core pages are cached", ["/", "/characters", "/characters/new", "/disciplines", "/techniques", "/cultures", "/folk", "/backgrounds", "/advancement", "/statuses", "/anting-anting"].every((p) => pages.includes(p)));
+check("all 12 core pages are cached", ["/", "/characters", "/characters/new", "/disciplines", "/techniques", "/cultures", "/folk", "/backgrounds", "/advancement", "/statuses", "/anting-anting", "/warband"].every((p) => pages.includes(p)));
 check("all 25 discipline pages are cached", pages.filter((p) => /^\/disciplines\/[^/]+$/.test(p)).length === 25, String(pages.filter((p) => /^\/disciplines\//.test(p)).length));
 check("each saved character's sheet and edit page are cached", pages.includes("/characters/p1") && pages.includes("/characters/p1/edit"));
 check("character shells exist for characters created offline", pages.includes("/characters/_shell") && pages.includes("/characters/_shell/edit"));

@@ -9,7 +9,7 @@ PID=$!
 trap 'kill $PID 2>/dev/null' EXIT
 for i in $(seq 1 30); do curl -s -o /dev/null "localhost:$PORT/characters" && break; sleep 1; done
 fail=0
-for t in tabs combat narrative legend builder pwa e2e; do
+for t in tabs combat narrative legend builder warband pwa e2e; do
   echo "== $t"
   node "tests/$t.mjs" "http://localhost:$PORT" > "tests/out/$t.log" 2>&1
   rc=$?

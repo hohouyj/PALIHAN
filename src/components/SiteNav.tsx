@@ -13,6 +13,7 @@ const LINKS = [
   { href: "/statuses", label: "Statuses" },
   { href: "/anting-anting", label: "Anting-Anting" },
   { href: "/characters", label: "My Characters" },
+  { href: "/warband", label: "Warband" },
 ];
 
 export default function SiteNav() {
