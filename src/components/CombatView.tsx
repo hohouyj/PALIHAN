@@ -1,6 +1,6 @@
 "use client";
 
-import { attackPool, attackThreshold, resolveCast, type CastResult } from "@/lib/cast";
+import { attackConditions, attackPool, attackThreshold, resolveCast, type AttackType, type CastResult } from "@/lib/cast";
 import { useState } from "react";
 import {
   antingAnting,
@@ -34,6 +34,10 @@ export default function CombatView({ character }: { character: Character }) {
   const [vantage, setVantage] = useState(false);
   const [sharp, setSharp] = useState(false);
   const [dull, setDull] = useState(false);
+  const [atkType, setAtkType] = useState<AttackType>("melee");
+  const [flanking, setFlanking] = useState(false);
+  const [cover, setCover] = useState(false);
+  const [adjRanged, setAdjRanged] = useState(false);
   const [bonus, setBonus] = useState(0);
   const [defPool, setDefPool] = useState(3);
   const [mods, setMods] = useState({ skewering: false, overwhelming: false, targetEviscerate: false, targetSunder: false, targetConditioning: false, targetVulnerability: false });
@@ -89,10 +93,11 @@ export default function CombatView({ character }: { character: Character }) {
   // ---- Violence Cast (p.58) ----
   const nextAttack = cb.attacks + 1;
   const attackerUnbalance = statuses.some((st) => st.name === "Unbalance"); // you discard the first Hit (p.60)
-  const { combo, pool } = attackPool(eff(calcAb), { vantage, bonus, attackNumber: nextAttack });
-  const thr = attackThreshold(sharp, dull); // Sharpness and Dullness cancel out
+  const cond = attackConditions({ type: atkType, vantage, flanking, cover, adjacentRanged: adjRanged, sharpness: sharp, dullness: dull });
+  const { combo, pool } = attackPool(eff(calcAb), { vantage: cond.vantage, bonus, attackNumber: nextAttack });
+  const thr = attackThreshold(cond.sharpness, cond.dullness); // Sharpness and Dullness cancel out
   const defKey = calcAb === "brv" ? "POS" : "RES";
-  const castInput = { sharpness: sharp, dullness: dull, ...mods, trueHits, attackerUnbalance };
+  const castInput = { sharpness: cond.sharpness, dullness: cond.dullness, ...mods, trueHits, attackerUnbalance };
 
   function rollCast() {
     const atk = Array.from({ length: pool }, () => roll(10));
@@ -211,8 +216,23 @@ export default function CombatView({ character }: { character: Character }) {
             </select>
           </label>
           <label className="flex items-center gap-1">
-            <input type="checkbox" checked={vantage} onChange={(e) => setVantage(e.target.checked)} /> Vantage (+1)
+            Attack type
+            <select aria-label="Attack type" className="field-input w-auto" value={atkType} onChange={(e) => setAtkType(e.target.value as AttackType)}>
+              <option value="melee">Melee</option>
+              <option value="ranged">Ranged</option>
+              <option value="area">Area</option>
+            </select>
           </label>
+          <label className="flex items-center gap-1">
+            <input type="checkbox" checked={vantage && atkType !== "area"} disabled={atkType === "area"} onChange={(e) => setVantage(e.target.checked)} /> Vantage (+1)
+          </label>
+          {atkType === "melee" && (
+            <label className="flex items-center gap-1"><input type="checkbox" checked={flanking} onChange={(e) => setFlanking(e.target.checked)} /> Flanking (Sharpness)</label>
+          )}
+          {atkType === "ranged" && (
+            <label className="flex items-center gap-1"><input type="checkbox" checked={adjRanged} onChange={(e) => setAdjRanged(e.target.checked)} /> Target is adjacent to you (Dullness)</label>
+          )}
+          <label className="flex items-center gap-1"><input type="checkbox" checked={cover} onChange={(e) => setCover(e.target.checked)} /> Target behind cover (Dullness)</label>
           <label className="flex items-center gap-1">
             <input type="checkbox" checked={sharp} onChange={(e) => setSharp(e.target.checked)} /> Sharpness
           </label>
@@ -250,8 +270,7 @@ export default function CombatView({ character }: { character: Character }) {
         </fieldset>
         <p className="text-xs text-ink/70">
           Target rolls {defKey} d8s: 6+ is a Defend (7+ with Sunder) and cancels 1 Hit.
-          {attackerUnbalance && " You have Unbalance: the first Hit is discarded."} Flanking gives Sharpness; cover, or a ranged attack on an
-          adjacent fighter, gives Dullness. Block is not applied here.
+          {attackerUnbalance && " You have Unbalance: the first Hit is discarded."}  Area attacks get neither vantage nor flanking. A Bravery+Faith attack defends against the higher of POS or RES: enter that number. Block is not applied here.
         </p>
         <button type="button" className="btn-primary" onClick={rollCast}>
           Roll Violence Cast

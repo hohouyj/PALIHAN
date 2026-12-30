@@ -6,7 +6,7 @@ import {
   dependentsOf, validate, errorsOf, innateElements, ABILITY_KEYS, automaticAnting, armorPieces,
 } from "../src/lib/rules";
 import { sameDiscipline } from "../src/lib/rules";
-import { resolveCast, attackPool, attackThreshold } from "../src/lib/cast";
+import { resolveCast, attackPool, attackThreshold, attackConditions } from "../src/lib/cast";
 import { splitList, hasPiece, togglePiece, pickWeapon } from "../src/lib/gear";
 import { ELEMENTS, type Character } from "../src/lib/types";
 
@@ -180,6 +180,10 @@ check(`random legal playthroughs: ${runs} level-states, all rule-valid`, errorsS
   check("Overwhelming doesn't double True Hits", R({ atk: [6], def: [], overwhelming: true, trueHits: 2 }).damage === 4);
   check("Thunderbolt only when 0 Hits get through (and no True Hits)", R({ atk: [1], def: [] }).thunderbolt && R({ atk: [6], def: [8] }).thunderbolt && !R({ atk: [6], def: [] }).thunderbolt && !R({ atk: [1], def: [], trueHits: 1 }).thunderbolt);
   check("Combo Breaker -2d on 2nd, -3d on 3rd+, Tumbaga floor of 1", attackPool(5, { attackNumber: 1 }).pool === 5 && attackPool(5, { attackNumber: 2 }).pool === 3 && attackPool(5, { attackNumber: 4 }).pool === 2 && attackPool(2, { attackNumber: 3 }).pool === 1);
+  check("Area attacks get no vantage and no flanking", !attackConditions({ type: "area", vantage: true, flanking: true }).vantage && !attackConditions({ type: "area", flanking: true }).sharpness);
+  check("Melee: vantage and flanking Sharpness apply", attackConditions({ type: "melee", vantage: true, flanking: true }).vantage && attackConditions({ type: "melee", flanking: true }).sharpness);
+  check("Ranged: vantage applies, flanking does not, adjacent target is Dullness", attackConditions({ type: "ranged", vantage: true }).vantage && !attackConditions({ type: "ranged", flanking: true }).sharpness && attackConditions({ type: "ranged", adjacentRanged: true }).dullness && !attackConditions({ type: "melee", adjacentRanged: true }).dullness);
+  check("Cover gives Dullness for every attack type", ["melee", "ranged", "area"].every((type) => attackConditions({ type: type as any, cover: true }).dullness));
   check("vantage +1 and bonus dice are added before Combo Breaker", attackPool(4, { vantage: true, bonus: 2, attackNumber: 2 }).pool === 5);
 }
 

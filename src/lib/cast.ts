@@ -55,3 +55,15 @@ export function attackPool(ability: number, opts: { vantage?: boolean; bonus?: n
   const combo = opts.attackNumber >= 3 ? 3 : opts.attackNumber === 2 ? 2 : 0;
   return { combo, pool: Math.max(1, ability + (opts.vantage ? 1 : 0) + (opts.bonus ?? 0) - combo) };
 }
+
+export type AttackType = "melee" | "ranged" | "area";
+
+/** What the situation gives an attack (p.58): vantage for melee/ranged only, flanking Sharpness for melee only,
+ *  Dullness from cover or a ranged attack on an adjacent fighter. Area attacks get neither vantage nor flanking. */
+export function attackConditions(i: { type: AttackType; vantage?: boolean; flanking?: boolean; cover?: boolean; adjacentRanged?: boolean; sharpness?: boolean; dullness?: boolean }) {
+  return {
+    vantage: !!i.vantage && i.type !== "area",
+    sharpness: !!i.sharpness || (i.type === "melee" && !!i.flanking),
+    dullness: !!i.dullness || !!i.cover || (i.type === "ranged" && !!i.adjacentRanged),
+  };
+}

@@ -61,13 +61,13 @@ check("all actions disabled at 0 Beats", await btn("Use Shove").isDisabled());
 check("attack #2: -2d Combo Breaker", (await summary()).includes("Roll 3d10") && (await summary()).includes("Combo Breaker −2d"), await summary());
 await page.getByLabel("Vantage").check();
 check("vantage +1 die", (await summary()).includes("Roll 4d10"), await summary());
-await page.getByLabel("Sharpness").check();
+await page.getByLabel("Sharpness", { exact: true }).check();
 check("Sharpness hits on 5+", (await summary()).includes("Hit on 5+"), await summary());
-await page.getByLabel("Dullness").check();
+await page.getByLabel("Dullness", { exact: true }).check();
 check("Sharpness + Dullness cancel (6+)", (await summary()).includes("Hit on 6+"), await summary());
-await page.getByLabel("Sharpness").uncheck();
+await page.getByLabel("Sharpness", { exact: true }).uncheck();
 check("Dullness alone hits on 7+", (await summary()).includes("Hit on 7+"), await summary());
-await page.getByLabel("Dullness").uncheck();
+await page.getByLabel("Dullness", { exact: true }).uncheck();
 await page.getByLabel("Other attack dice").fill("-10");
 check("Tumbaga Rule: pool never below 1", (await summary()).includes("Roll 1d10"), await summary());
 await page.getByLabel("Other attack dice").fill("0");
@@ -82,6 +82,26 @@ const res = await page.getByTestId("cast-result").innerText();
 const m = res.match(/(\d+) Hits − (\d+) Defends = (\d+) through .*?= (\d+) damage/);
 check("roll shows Hits - Defends = through = damage", !!m && Math.max(0, +m[1] - +m[2]) === +m[3] && +m[3] === +m[4], res);
 check("roll shows 4 attack and 4 defense dice", res.match(/Attack Teeth: ([\d ]+)/)[1].trim().split(/\s+/).length === 4 && res.match(/Defense Teeth: ([\d ]+)/)[1].trim().split(/\s+/).length === 4, res);
+
+// --- attack type: Area gets no vantage/flanking; Melee flanking = Sharpness; cover/adjacent ranged = Dullness
+await page.getByLabel("Attack type").selectOption("area");
+check("Area attack: Vantage is disabled and not applied", (await page.getByLabel("Vantage").isDisabled()) && !(await summary()).includes("Roll 6d10"), await summary());
+check("Area attack: no Flanking option", (await page.getByLabel(/Flanking/).count()) === 0);
+await page.getByLabel("Attack type").selectOption("melee");
+const hitOn = async () => +(await summary()).match(/Hit on (\d)\+/)[1];
+await page.getByLabel("Vantage").uncheck();
+const h0 = await hitOn();
+await page.getByLabel(/Flanking/).check();
+check("Melee flanking gives Sharpness (Hit on 5+)", h0 === 6 && (await hitOn()) === 5);
+await page.getByLabel(/behind cover/).check();
+check("Flanking + cover: Sharpness and Dullness cancel (6+)", (await hitOn()) === 6);
+await page.getByLabel(/Flanking/).uncheck();
+check("Cover alone gives Dullness (7+)", (await hitOn()) === 7);
+await page.getByLabel(/behind cover/).uncheck();
+await page.getByLabel("Attack type").selectOption("ranged");
+check("Ranged: no Flanking option, but an adjacent target is Dullness (7+)", (await page.getByLabel(/Flanking/).count()) === 0 && (await (async () => { await page.getByLabel(/adjacent to you/).check(); return hitOn(); })()) === 7);
+await page.getByLabel(/adjacent to you/).uncheck();
+await page.getByLabel("Attack type").selectOption("melee");
 
 // --- special cases with fixed dice (every die rolls its max: d10 = 10 = 2 Hits, d8 = 8 = a Defend)
 await page.evaluate(() => { window.__r = Math.random; Math.random = () => 0.999; });
