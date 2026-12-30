@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
     "test:unit": "tsx tests/rules.test.ts",
     "test:ui": "sh tests/run-ui.sh",
     "test": "npm run test:unit && npm run build && npm run test:ui"
