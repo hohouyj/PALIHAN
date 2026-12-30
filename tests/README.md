@@ -16,6 +16,7 @@ Browser tests (Playwright, driving the installed Google Chrome):
 - `legend.mjs`: plays a character from Legend 0 to 8 and past 8 against the Advancement Table (p.193).
 - `builder.mjs`: the builder enforces prerequisites, point budgets, house rules.
 - `pwa.mjs`: manifest, icons, service worker caching, and the whole app working **offline** (including creating a character offline).
+- `gear.mjs`: starting-gear suggestion chips and the Technique search/filters in the builder.
 - `warband.mjs`: the Warband page groups characters by name, shows party stats and edits HP/Honor.
 - `e2e.mjs`: the trackers end to end, backup export/import, compendium pages.
 - `shot_narrative.mjs`: screenshot helper (not a test).

@@ -6,6 +6,7 @@ import {
   dependentsOf, validate, errorsOf, innateElements, ABILITY_KEYS, automaticAnting, armorPieces,
 } from "../src/lib/rules";
 import { sameDiscipline } from "../src/lib/rules";
+import { splitList, hasPiece, togglePiece, pickWeapon } from "../src/lib/gear";
 import { ELEMENTS, type Character } from "../src/lib/types";
 
 let pass = 0, fail = 0;
@@ -143,6 +144,21 @@ for (let run = 0; run < 200; run++) {
   }
 }
 check(`random legal playthroughs: ${runs} level-states, all rule-valid`, errorsSeen.length === 0, errorsSeen.slice(0, 3).join("\n"));
+
+// ---------- starting gear helpers (p.194) ----------
+{
+  const bad = disciplines.filter((d) => splitList(d.weaponSuggestions).length < 2 || splitList(d.armorSuggestions).length < 2).map((d) => d.name);
+  check("every Discipline offers 2+ weapon and 2+ armor suggestions", bad.length === 0, bad.join(", "));
+  const trailing = disciplines.filter((d) => [...splitList(d.weaponSuggestions), ...splitList(d.armorSuggestions)].some((x) => /[;,.]$/.test(x) || !x));
+  check("suggestions split cleanly (no stray punctuation)", trailing.length === 0, trailing.map((d) => d.name).join(", "));
+  check("splitList handles ; and 'and'", splitList("Hands, feet;").join("|") === "Hands|feet" && splitList("a and b").length === 2);
+  let a = "";
+  a = togglePiece(a, "Shawls"); a = togglePiece(a, "lamellar");
+  check("togglePiece adds pieces and armorPieces counts 2", a === "Shawls, lamellar" && armorPieces(a) === 2, a);
+  check("togglePiece is case-insensitive and removes", togglePiece(a, "SHAWLS") === "lamellar" && hasPiece(a, "Lamellar"));
+  check("togglePiece keeps hand-typed extras", togglePiece("Shawls, my odd cloak", "lamellar") === "Shawls, my odd cloak, lamellar");
+  check("pickWeapon replaces, and clears on repeat", pickWeapon("bows", "daggers") === "daggers" && pickWeapon("daggers", "Daggers") === "" && pickWeapon(undefined, "bows") === "bows");
+}
 
 console.log(`${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

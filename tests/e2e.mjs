@@ -5,6 +5,7 @@ import fs from "node:fs";
 
 const base = process.argv[2] ?? "http://localhost:3111";
 const results = [];
+const waitVis = async (loc) => { await loc.waitFor({ timeout: 5000 }).catch(() => {}); return loc.isVisible(); };
 const check = (name, ok, detail = "") => {
   results.push({ name, ok });
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${ok ? "" : "  -> " + detail}`);
@@ -56,7 +57,7 @@ await page.getByLabel("HP down").click();
 c = await stored();
 check("HP 10 -> 9", c.hp.current === 9, String(c.hp.current));
 for (let i = 0; i < 9; i++) await page.getByLabel("HP down").click();
-check("Critical banner at 0 HP", await page.getByText("Critical (0 HP)").isVisible());
+check("Critical banner at 0 HP", await waitVis(page.getByText("Critical (0 HP)")));
 check("HP down disabled at 0", await page.getByLabel("HP down").isDisabled());
 
 // --- Honor cap
@@ -65,7 +66,7 @@ for (let i = 0; i < 10; i++) if (!(await page.getByLabel("Honor up").isDisabled(
 c = await stored();
 check("Honor capped at 8", c.honor === 8, String(c.honor));
 for (let i = 0; i < 9; i++) await page.getByLabel("Honor down").click();
-check("Honor -1 shows NPC warning", await page.getByText("a true villain").first().isVisible());
+check("Honor -1 shows NPC warning", await waitVis(page.getByText("a true villain").first()));
 for (let i = 0; i < 10; i++) if (!(await page.getByLabel("Honor up").isDisabled())) await page.getByLabel("Honor up").click();
 // settle at 1
 c = await stored();
@@ -143,7 +144,7 @@ for (const n of ["Healer’s Diadem", "Healer’s Cloak", "Healer’s Sarong"]) 
 c = await stored();
 check("3 Anting-Anting equipped at Arc 2 (3 slots)", c.equippedAnting.length === 3, JSON.stringify(c.equippedAnting));
 check("Equip disabled when slots are full", await page.getByRole("button", { name: "Equip", exact: true }).isDisabled());
-check("set progress shows 3/3", await page.getByText(/Healer’s Set \(3\/3\)/).first().isVisible());
+check("set progress shows 3/3", await waitVis(page.getByText(/Healer’s Set \(3\/3\)/).first()));
 
 // --- Persistence across reload
 await page.reload();
@@ -164,17 +165,18 @@ await page.getByText(/Imported: 1 added/).waitFor();
 check("import (merge) restores the character", (await stored()).name === "Tester");
 await page.locator('input[type=file]').setInputFiles({ name: "bad.json", mimeType: "application/json", buffer: Buffer.from("{nope") });
 await page.getByText("not valid JSON").waitFor({ timeout: 5000 }).catch(() => {});
-check("bad file gives a readable error", await page.getByText("not valid JSON").isVisible());
+check("bad file gives a readable error", await waitVis(page.getByText("not valid JSON")));
 await page.locator('input[type=file]').setInputFiles({ name: "wrong.json", mimeType: "application/json", buffer: Buffer.from('{"characters":[{"id":1}]}') });
-check("malformed character rejected", await page.getByText(/malformed/).isVisible());
+await page.getByText(/malformed/).waitFor({ timeout: 5000 }).catch(() => {});
+check("malformed character rejected", await waitVis(page.getByText(/malformed/)));
 check("bad imports did not change data", (await stored()).name === "Tester");
 
 // --- Compendium pages
 await page.goto(`${base}/statuses`);
-check("statuses page lists Unbalance", await page.getByText("Unbalance").first().isVisible());
+check("statuses page lists Unbalance", await waitVis(page.getByText("Unbalance").first()));
 await page.goto(`${base}/anting-anting`);
 await page.getByPlaceholder(/Search name/).fill("Pestilent");
-check("anting-anting search finds Pestilent Knife", await page.getByText("Pestilent Knife").isVisible());
+check("anting-anting search finds Pestilent Knife", await waitVis(page.getByText("Pestilent Knife")));
 
 check("no console/page errors", errors.length === 0, errors.slice(0, 3).join(" | "));
 await browser.close();

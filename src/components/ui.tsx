@@ -40,3 +40,35 @@ export function Section({ title, gold, children }: { title: string; gold?: boole
     </section>
   );
 }
+
+/** Clickable suggestions for a free-text gear field. `selected(piece)` marks chosen ones. */
+export function Chips({
+  label,
+  items,
+  selected,
+  onPick,
+}: {
+  label: string;
+  items: string[];
+  selected: (item: string) => boolean;
+  onPick: (item: string) => void;
+}) {
+  return (
+    <div className="mt-1 flex flex-wrap gap-1.5" role="group" aria-label={label}>
+      {items.map((it) => {
+        const on = selected(it);
+        return (
+          <button
+            key={it}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onPick(it)}
+            className={`rounded-full border px-2.5 py-1 text-xs ${on ? "border-gold bg-gold/30 font-semibold text-maroon" : "border-maroon/30 bg-white text-ink/80 hover:border-maroon"}`}
+          >
+            {it}
+          </button>
+        );
+      })}
+    </div>
+  );
+}

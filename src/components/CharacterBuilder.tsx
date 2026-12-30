@@ -7,6 +7,7 @@ import {
   folk,
   background,
   disciplines,
+  techniques as allTechniques,
   techniquesForDiscipline,
   legendArc,
   legendRow,
@@ -21,11 +22,14 @@ import {
 } from "@/lib/data";
 import { ELEMENTS, type Character, type Element } from "@/lib/types";
 import { emptyCharacter, upsertCharacter } from "@/lib/storage";
+import { hasPiece, pickWeapon, splitList, togglePiece } from "@/lib/gear";
+import { Chips } from "./ui";
 import {
   ALIGNMENT_MIN,
   BASE_ABILITY,
   BASE_ABILITY_TOTAL,
   BASE_ALIGNMENT_TOTAL,
+  armorPieces,
   canLearn,
   dependentsOf,
   earnedEnlightenments,
@@ -206,6 +210,24 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
   const errors = errorsOf(issues);
   const [techNote, setTechNote] = useState("");
   const [techDisc, setTechDisc] = useState("");
+  const [techQuery, setTechQuery] = useState("");
+  const [techShow, setTechShow] = useState<"all" | "learned" | "learnable" | "locked">("all");
+  const q = techQuery.trim().toLowerCase();
+  const shownTechniques = !chosenDiscipline
+    ? []
+    : (q && char.legend > 0
+        ? allTechniques
+        : techniquesForDiscipline(char.legend > 0 ? techDisc || chosenDiscipline.name : chosenDiscipline.name)
+      ).filter((t) => {
+        if (q && !`${t.name} ${t.lore} ${t.description.join(" ")}`.toLowerCase().includes(q)) return false;
+        if (techShow === "all") return true;
+        const learned = t.isEnlightenment
+          ? earnedEnlightenments(char).some((e) => e.name === t.name)
+          : plainTechniques(char).some((x) => x.name === t.name);
+        if (techShow === "learned") return learned;
+        const ok = canLearn(char, t).ok;
+        return !learned && (techShow === "learnable" ? ok : !ok);
+      });
   const alignAllowed = BASE_ALIGNMENT_TOTAL + char.legend;
   const abilityAllowed = BASE_ABILITY_TOTAL + legendRow(char.legend).martialAbilityPoints;
 
@@ -498,9 +520,13 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
                       onChange={(e) => patch({ weapon: e.target.value })}
                       placeholder={chosenDiscipline.weaponSuggestions}
                     />
-                    <p className="mt-1 text-xs text-ink/60">
-                      Suggested: {chosenDiscipline.weaponSuggestions}
-                    </p>
+                    <Chips
+                      label="Suggested weapons"
+                      items={splitList(chosenDiscipline.weaponSuggestions)}
+                      selected={(w) => hasPiece(char.weapon, w) && splitList(char.weapon).length === 1}
+                      onPick={(w) => patch({ weapon: pickWeapon(char.weapon, w) })}
+                    />
+                    <p className="mt-1 text-xs text-ink/60">Tap a suggestion or type your own; any weapon is allowed.</p>
                   </div>
                   <div>
                     <label className="field-label">Armor (choose 2)</label>
@@ -510,8 +536,14 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
                       onChange={(e) => patch({ armor: e.target.value })}
                       placeholder={chosenDiscipline.armorSuggestions}
                     />
-                    <p className="mt-1 text-xs text-ink/60">
-                      Suggested: {chosenDiscipline.armorSuggestions}
+                    <Chips
+                      label="Suggested armor"
+                      items={splitList(chosenDiscipline.armorSuggestions)}
+                      selected={(a) => hasPiece(char.armor, a)}
+                      onPick={(a) => patch({ armor: togglePiece(char.armor, a) })}
+                    />
+                    <p className="mt-1 text-xs text-ink/60" data-testid="armor-count">
+                      {armorPieces(char.armor)} of 2 armor pieces. Tap suggestions or type your own.
                     </p>
                   </div>
                 </div>
@@ -561,8 +593,39 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
                     </select>
                   </label>
                 )}
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="search"
+                    aria-label="Search Techniques"
+                    placeholder={char.legend > 0 ? "Search all Disciplines (name or text)" : "Search this Discipline"}
+                    className="field-input w-full sm:w-72"
+                    value={techQuery}
+                    onChange={(e) => setTechQuery(e.target.value)}
+                  />
+                  <div className="flex gap-1" role="group" aria-label="Technique filter">
+                    {(["all", "learned", "learnable", "locked"] as const).map((k) => (
+                      <button
+                        key={k}
+                        type="button"
+                        aria-pressed={techShow === k}
+                        onClick={() => setTechShow(k)}
+                        className={`rounded-full border px-3 py-1 text-xs capitalize ${techShow === k ? "border-gold bg-gold/30 font-semibold text-maroon" : "border-maroon/30 bg-white"}`}
+                      >
+                        {k}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {plainTechniques(char).length > 0 && (
+                  <p className="text-xs text-ink/70" data-testid="learned-summary">
+                    Learned: {plainTechniques(char).map((t) => t.name).join(", ")}
+                  </p>
+                )}
+                {shownTechniques.length === 0 && (
+                  <p className="text-sm text-ink/60" data-testid="tech-empty">No Techniques match.</p>
+                )}
                 <div className="grid gap-2">
-                  {techniquesForDiscipline(char.legend > 0 ? techDisc || chosenDiscipline.name : chosenDiscipline.name).map((t) => {
+                  {shownTechniques.map((t) => {
                     const rm = resolveTechnique(t.name);
                     const learned = t.isEnlightenment
                       ? earnedEnlightenments(char).some((e) => e.name === t.name)
@@ -785,15 +848,21 @@ export default function CharacterBuilder({ initial }: { initial?: Character }) {
                 onChange={(e) => patch({ antingAnting: e.target.value })}
               />
             </div>
-            <div>
-              <label className="field-label">Items</label>
-              <textarea
-                className="field-input"
-                rows={3}
-                value={char.items ?? ""}
-                onChange={(e) => patch({ items: e.target.value })}
-              />
-            </div>
+            {(char.items ?? "").trim() ? (
+              <div>
+                <label className="field-label">Items (old free text: import it into the Inventory box on the Narrative tab)</label>
+                <textarea
+                  className="field-input"
+                  rows={3}
+                  value={char.items ?? ""}
+                  onChange={(e) => patch({ items: e.target.value })}
+                />
+              </div>
+            ) : (
+              <p className="text-xs text-ink/60" data-testid="items-hint">
+                Items from the fiction go in the Inventory box on the Narrative tab of the sheet.
+              </p>
+            )}
             <div>
               <label className="field-label">Notes</label>
               <textarea
