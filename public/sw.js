@@ -7,7 +7,7 @@
  * - Hashed /_next/static files are cache-first. Other same-origin GETs are stale-while-revalidate.
  * Bump VERSION to force clients to drop old caches.
  */
-const VERSION = "v2";
+const VERSION = "v3";
 const PAGES = `palihan-pages-${VERSION}`;
 const ASSETS = `palihan-assets-${VERSION}`;
 const CORE = [
@@ -19,7 +19,7 @@ const CORE = [
 ];
 const CHARACTER_PAGE = /^\/characters\/(?!new$)[^/]+(\/edit)?$/;
 // Files a page needs show up in its HTML (script tags and the inline Next payload).
-const ASSET_RE = /static\/(?:chunks|css|media)\/[A-Za-z0-9_\-./%~]+\.(?:js|css|woff2?)/g;
+const ASSET_RE = /static\/[A-Za-z0-9_\-./%~]+\.(?:js|css|woff2?)/g; // any /_next/static/... file, incl. Vercel's static/immutable/chunks/
 const SLOW_MS = 4000;
 const DEV_PAGE = /_browser_dev_hmr-client|react-refresh/;
 

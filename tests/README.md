@@ -47,3 +47,7 @@ A feature or bug fix is not done until it is tested the way the app is really us
 **Browsers.** `lib.mjs` reads `BROWSER=chrome|firefox|webkit` (WebKit is the Safari engine; install once with
 `npx playwright install firefox webkit`). `npm test` runs the whole UI suite on all three, then the dev-server test.
 The one known gap: Playwright's Firefox cannot take a service worker offline, so that single offline check prints SKIP there.
+
+**Production.** `npm run test:prd` runs smoke, create, pwa and e2e against the deployed site (https://palihan.vercel.app). Run it after
+every deploy: it found that Vercel serves scripts from `/_next/static/immutable/chunks/`, which `next start` does not, so the offline
+cache silently held no scripts there (`sw-assets.mjs` now pins both layouts).

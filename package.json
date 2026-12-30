@@ -7,12 +7,13 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test:unit": "tsx tests/rules.test.ts",
+    "test:unit": "tsx tests/rules.test.ts && node tests/sw-assets.mjs",
     "test:ui": "sh tests/run-ui.sh",
     "test": "npm run test:unit && npm run build && npm run test:ui && npm run test:ui:firefox && npm run test:ui:webkit && npm run test:dev",
     "test:dev": "node tests/dev-host.mjs",
     "test:ui:firefox": "BROWSER=firefox sh tests/run-ui.sh",
-    "test:ui:webkit": "BROWSER=webkit sh tests/run-ui.sh"
+    "test:ui:webkit": "BROWSER=webkit sh tests/run-ui.sh",
+    "test:prd": "node tests/smoke.mjs https://palihan.vercel.app && node tests/create.mjs https://palihan.vercel.app && node tests/pwa.mjs https://palihan.vercel.app && node tests/e2e.mjs https://palihan.vercel.app"
   },
   "dependencies": {
     "next": "^16.5.3",

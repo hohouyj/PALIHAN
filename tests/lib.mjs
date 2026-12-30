@@ -1,5 +1,6 @@
 // Shared helpers so every suite can fail on the things a user would notice, not only on thrown exceptions.
 import { chromium, firefox, webkit } from "playwright";
+import fs from "node:fs";
 
 export const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 // BROWSER=chrome (default, the installed Google Chrome) | firefox | webkit (Safari engine). Needs `npx playwright install firefox webkit`.
@@ -38,4 +39,10 @@ export const hydrated = (page) =>
 export async function waitVis(loc, timeout = 8000) {
   await loc.waitFor({ state: "visible", timeout }).catch(() => {});
   return loc.isVisible();
+}
+
+/** Cache names the service worker uses, read from public/sw.js so tests never hard-code a version. */
+export function swCaches() {
+  const v = fs.readFileSync(new URL("../public/sw.js", import.meta.url), "utf8").match(/const VERSION = "([^"]+)"/)[1];
+  return { pages: `palihan-pages-${v}`, assets: `palihan-assets-${v}` };
 }

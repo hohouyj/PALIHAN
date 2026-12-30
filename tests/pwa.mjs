@@ -1,6 +1,7 @@
 // Tests PALIHAN's PWA: manifest, icons, service worker, and that the whole app works OFFLINE.
 // usage (from PALIHAN/, server on :3111, production build): node tests/pwa.mjs [base]
-import { launch, BROWSER } from "./lib.mjs";
+import { launch, BROWSER, swCaches } from "./lib.mjs";
+const { pages: PAGES_CACHE, assets: ASSETS_CACHE } = swCaches();
 const base = process.argv[2] ?? "http://localhost:3111";
 let pass = 0, fail = 0;
 const check = (n, ok, d = "") => { ok ? pass++ : fail++; console.log(`${ok ? "PASS" : "FAIL"}  ${n}${ok ? "" : "  -> " + d}`); };
@@ -44,9 +45,9 @@ check("page links the manifest, theme color and apple-touch icon", await page.ev
 // ===== what got cached =====
 await page.reload();
 check("the worker controls the page after a reload", await page.evaluate(() => !!navigator.serviceWorker.controller));
-await page.waitForFunction(async () => (await (await caches.open("palihan-pages-v2")).keys()).length >= 40, null, { timeout: 60000 }).catch(() => {});
-const pages = await cached("palihan-pages-v2");
-const assets = await cached("palihan-assets-v2");
+await page.waitForFunction(async (name) => (await (await caches.open(name)).keys()).length >= 40, PAGES_CACHE, { timeout: 60000 }).catch(() => {});
+const pages = await cached(PAGES_CACHE);
+const assets = await cached(ASSETS_CACHE);
 for (const p of ["/", "/characters", "/characters/new", "/disciplines", "/techniques", "/cultures", "/folk", "/backgrounds", "/advancement", "/statuses", "/anting-anting"])
   if (!pages.includes(p)) check(`core page cached: ${p}`, false);
 check("all 12 core pages are cached", ["/", "/characters", "/characters/new", "/disciplines", "/techniques", "/cultures", "/folk", "/backgrounds", "/advancement", "/statuses", "/anting-anting", "/warband"].every((p) => pages.includes(p)));
@@ -120,8 +121,8 @@ await ctx.setOffline(false);
 await page.goto(`${base}/characters`);
 await page.waitForTimeout(1500);
 await page.evaluate(() => window.dispatchEvent(new Event("online"))); // what a real browser fires on reconnect
-await page.waitForFunction(async (id) => { const k = (await (await caches.open("palihan-pages-v2")).keys()).map((r) => new URL(r.url).pathname); return k.includes(`/characters/${id}`) && k.includes(`/characters/${id}/edit`); }, created.id, { timeout: 30000 }).catch(() => {});
-const afterKeys = (await cached("palihan-pages-v2")).filter((p) => p.startsWith("/characters"));
+await page.waitForFunction(async ({ id, name }) => { const k = (await (await caches.open(name)).keys()).map((r) => new URL(r.url).pathname); return k.includes(`/characters/${id}`) && k.includes(`/characters/${id}/edit`); }, { id: created.id, name: PAGES_CACHE }, { timeout: 30000 }).catch(() => {});
+const afterKeys = (await cached(PAGES_CACHE)).filter((p) => p.startsWith("/characters"));
 
 check("back online: the new character's pages get cached for next time", afterKeys.includes(`/characters/${created.id}`) && afterKeys.includes(`/characters/${created.id}/edit`), `id=${created.id} keys=${afterKeys.join(",")} swState=${await page.evaluate(() => navigator.serviceWorker.controller?.state)}`);
 check("online again: pages still load normally", (await page.locator("body").innerText()).includes("Born Offline"));
